@@ -4,6 +4,8 @@
 const M=window.MODELO||{id:'concello',nombre:'Concello',color:'azul'};
 const PAL={azul:['#0a5aa5','#06386b','#e8f0f9'],rojo:['#c8161d','#7a0d11','#fbeaea'],verde:['#0f7f74','#07504a','#e4f3f1'],violeta:['#6a2c91','#3f1a57','#f1e9f6'],naranja:['#d1580b','#7c3305','#fdf0e6'],gris:['#37495c','#1b2733','#eaeef2']};
 const qs=new URLSearchParams(location.search),col=PAL[qs.get('color')]?qs.get('color'):M.color,P=PAL[col]||PAL.azul;
+if(M.letras){const L=PAL[M.letras]?PAL[M.letras][0]:M.letras;document.documentElement.style.setProperty('--tx',L);document.documentElement.style.setProperty('--tx2',L)}
+if(M.grande)document.documentElement.classList.add('grande');
 document.documentElement.style.setProperty('--p',P[0]);document.documentElement.style.setProperty('--pd',P[1]);document.documentElement.style.setProperty('--pl',P[2]);
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const href=u=>/^https:\/\//i.test(u||'')?u:'';
@@ -173,7 +175,7 @@ function pinta(){slI=0;cabecera();const k=(location.hash||'#inicio').slice(1);co
   $('#main').innerHTML=pg==='inicio'?portada():pagina(pg);
   document.querySelectorAll('.nav>div[data-g]').forEach(d=>d.classList.toggle('on',!!(grupo(pg)&&grupo(pg)[0]===d.dataset.g)));
   document.title=(pg==='inicio'?'':PG[pg]+' · ')+'Bombeiros Narón';
-  clearInterval(slT);const sl=document.querySelectorAll('#hero .sl');if(sl.length>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches)slT=setInterval(()=>verSl(slI+1),6500)}
+  clearInterval(slT);const sl=document.querySelectorAll('#hero .sl');if(sl.length>1)slT=setInterval(()=>verSl(slI+1),6500)}
 function verSl(i){const sl=document.querySelectorAll('#hero .sl'),d=document.querySelectorAll('#hero .dots button');if(!sl.length)return;slI=(i+sl.length)%sl.length;sl.forEach((s,j)=>s.classList.toggle('on',j===slI));d.forEach((b,j)=>b.classList.toggle('on',j===slI))}
 addEventListener('hashchange',()=>{anio='';$('#nav')&&$('#nav').classList.remove('open');pinta();scrollTo(0,0)});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-sl],[data-gal],[data-y],.nav>div>button');if(!t)return;
