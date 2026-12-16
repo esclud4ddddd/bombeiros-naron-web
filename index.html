@@ -279,6 +279,22 @@ h2.blk{font-size:1.35rem;margin:30px 0 12px;padding-left:12px;border-left:5px so
 .slide .cap{position:relative;z-index:2}
 .slide:has(.sfoto) .stag,.slide:has(.sfoto) .sbig{display:none}
 .avtop{display:grid;gap:12px}
+dialog.fed{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--bg);color:var(--ink)}
+dialog.fed[open]{display:flex;flex-direction:column}
+.fed-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--surface)}
+.fed-top .sp{flex:1}
+.fed-body{flex:1;min-height:0;display:flex}
+.fed-side{width:300px;flex:none;overflow:auto;padding:14px 16px;border-right:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:18px}
+.fgrp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fgrp .fl{flex-basis:100%;font-weight:700;font-size:.76rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.fgrp label{flex-basis:100%;display:flex;flex-direction:column;gap:2px;font-size:.85rem}
+.fgrp small{flex-basis:100%;font-size:.78rem}
+.fgrp [aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.fed-stage{flex:1;min-width:0;display:grid;place-items:center;padding:16px;overflow:auto}
+.fed-wrap{position:relative;line-height:0;max-width:100%}
+#fe-cv{max-width:100%;background:repeating-conic-gradient(#cfd4da 0 25%,#fff 0 50%) 0 0/20px 20px;box-shadow:0 4px 20px rgba(0,0,0,.2);touch-action:none;cursor:crosshair}
+#fe-crop{position:absolute;border:2px dashed #fff;outline:1px solid #000;box-shadow:0 0 0 9999px rgba(0,0,0,.45);pointer-events:none}
+@media (max-width:760px){.fed-body{flex-direction:column-reverse}.fed-side{width:auto;max-height:44vh;border-right:0;border-top:1px solid var(--line)}}
 .tiles{margin-block:0}
 .tile{padding:0;overflow:hidden;gap:0}
 .tile .img{display:grid;place-items:center;height:118px;background:var(--soft) center/cover}
@@ -1101,6 +1117,20 @@ body:has(#edbar:not([hidden])) #editfab{bottom:calc(70px + env(safe-area-inset-b
   <p id="bd-txt"></p><div class="bdlk" id="bd-lk"></div>
   <div class="vbig" id="bd-big"><img id="bd-img" alt=""></div><div class="vthumbs" id="bd-th"></div><div id="bd-files"></div><div id="bd-tools"></div><div id="bd-blq"></div></dialog>
 <dialog id="heat"><div class="vhead"><h3 id="ht-tit"></h3><span class="htn" id="ht-n"></span><button type="button" class="btn" data-x="ht-c">Cerrar</button></div><div class="vbig htwrap"><button type="button" class="htnav prev" id="ht-prev" aria-label="Foto anterior" hidden>‹</button><button type="button" class="htnav next" id="ht-next" aria-label="Foto siguiente" hidden>›</button><img id="ht-img" alt="Mapa de calor de intervenciones de la memoria 2025"></div><p class="muted small" style="margin-top:8px">Fuente: Memoria de actividad 2025 del Speis de Narón.</p></dialog>
+<dialog id="fed" class="fed" aria-label="Editar foto"><div class="fed-top"><b id="fe-tit">Editar foto</b><span id="fe-n" class="muted small"></span><span class="sp"></span><button type="button" class="btn" data-fe="cancel">Cancelar</button><button type="button" class="btn" data-fe="tal" id="fe-tal">Subir sin cambios</button><button type="button" class="btn pri" data-fe="ok">Guardar</button></div>
+<div class="fed-body"><div class="fed-side">
+ <div class="fgrp"><span class="fl">Quitar el fondo</span><button type="button" class="btn mini pri" data-fe="auto">Quitar fondo automático</button>
+  <label>Tolerancia de color <input type="range" id="fe-tol" min="4" max="140" value="40"></label>
+  <small class="muted">Funciona mejor con fondos lisos. Lo que quede, quítalo con la varita o el pincel.</small>
+  <button type="button" class="btn mini" data-fe-tool="varita">Varita: borrar zona</button><button type="button" class="btn mini" data-fe-tool="recupera">Varita: recuperar zona</button>
+  <button type="button" class="btn mini" data-fe-tool="borra">Pincel: borrar</button><button type="button" class="btn mini" data-fe-tool="pinta">Pincel: recuperar</button>
+  <label>Tamaño del pincel <input type="range" id="fe-br" min="4" max="120" value="28"></label>
+  <button type="button" class="btn mini" data-fe="suave">Suavizar bordes</button><button type="button" class="btn mini" data-fe="blanco">Fondo blanco</button></div>
+ <div class="fgrp"><span class="fl">Forma</span><button type="button" class="btn mini" data-fe="rotl">↺ Girar</button><button type="button" class="btn mini" data-fe="rotr">↻ Girar</button><button type="button" class="btn mini" data-fe="flip">⇋ Voltear</button>
+  <button type="button" class="btn mini" data-fe-tool="recorte">Recortar</button><button type="button" class="btn mini pri" data-fe="recok" id="fe-recok" hidden>Aplicar recorte</button><button type="button" class="btn mini" data-fe="ajusta">Ajustar al contenido</button></div>
+ <div class="fgrp"><span class="fl">Luz y color</span><label>Brillo <input type="range" id="fe-b" min="40" max="180" value="100"></label><label>Contraste <input type="range" id="fe-c" min="40" max="180" value="100"></label><label>Saturación <input type="range" id="fe-s" min="0" max="200" value="100"></label></div>
+ <div class="fgrp"><button type="button" class="btn mini" data-fe="undo">Deshacer</button><button type="button" class="btn mini" data-fe="reset">Empezar de nuevo</button></div>
+</div><div class="fed-stage"><div class="fed-wrap"><canvas id="fe-cv"></canvas><div id="fe-crop" hidden></div></div></div></div></dialog>
 <dialog id="vgrp"><div class="vhead"><h3 id="vg-tit"></h3><button type="button" class="btn" data-x="vg-c">Cerrar</button></div><div id="vg-list"></div></dialog>
 <button type="button" class="edfab" id="editfab" data-edtg hidden aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg><span>Editar</span></button>
 <div id="edbar" hidden><div class="wrap"><b>Edición</b><button class="btn mini" data-act="edtext" aria-pressed="false">Editar textos</button><button class="btn mini" data-act="tema">Colores y botones</button><button class="btn mini" data-act="alertasbar" id="alBarBtn">Barra de alertas: visible</button><button class="btn mini" data-act="add" data-col="avisosweb">Añadir anuncio</button><button class="btn mini" data-act="add" data-col="menuextra">Añadir enlace al menú</button><button class="btn mini pri" data-act="exportar">Descargar para Vercel</button></div></div>
@@ -1218,7 +1248,7 @@ function fileList(col,it){const d=docs(it),vh=col==='vehiculos'||col==='bloques'
    ${S.edit?`<button class="btn mini pel" data-act="delfile" data-col="${col}" data-id="${it.id}" data-fid="${esc(f.id)}">Quitar</button>`:''}</div>`).join('')}</div>`}
 function picList(col,it,skip){const vh=VID_EN_PIC.has(col)?vidHtml(col,it):'';return picList0(col,it,skip)+vh}
 function picList0(col,it,skip){const all=imgs(it),p=all.slice(skip||0); if(!p.length) return '';
-  return `<div class="pics">${p.map(f=>{const cov=all[0]&&all[0].id===f.id,a=`data-col="${col}" data-id="${it.id}" data-fid="${esc(f.id)}"`;return `<div class="pic${cov?' cov':''}"><img src="/_blob/${esc(f.id)}" alt="${esc(f.name||'')}" loading="lazy" style="object-position:${pp(f)}">${S.edit?`${cov?'<span class="covtag">★ Portada</span>':''}<span class="pbtns">${cov||all.length<2?'':`<button class="btn mini" data-act="portada" ${a} title="Usar como foto de portada">★ Portada</button>`}<button class="btn mini" data-act="cambiaf" ${a} title="Sustituir por otra foto con el mismo formato y tamaño">Cambiar</button><button class="btn mini" data-act="encuadre" ${a} title="Centrar la foto">Centrar</button><button class="btn mini pel" data-act="delfile" ${a}>Quitar</button></span>`:''}</div>`}).join('')}</div>`}
+  return `<div class="pics">${p.map(f=>{const cov=all[0]&&all[0].id===f.id,a=`data-col="${col}" data-id="${it.id}" data-fid="${esc(f.id)}"`;return `<div class="pic${cov?' cov':''}"><img src="/_blob/${esc(f.id)}" alt="${esc(f.name||'')}" loading="lazy" style="object-position:${pp(f)}">${S.edit?`${cov?'<span class="covtag">★ Portada</span>':''}<span class="pbtns">${cov||all.length<2?'':`<button class="btn mini" data-act="portada" ${a} title="Usar como foto de portada">★ Portada</button>`}<button class="btn mini" data-act="editf" ${a} title="Quitar el fondo, recortar, girar, luz y color">Editar</button><button class="btn mini" data-act="cambiaf" ${a} title="Sustituir por otra foto con el mismo formato y tamaño">Cambiar</button><button class="btn mini" data-act="encuadre" ${a} title="Centrar la foto">Centrar</button><button class="btn mini pel" data-act="delfile" ${a}>Quitar</button></span>`:''}</div>`}).join('')}</div>`}
 const vacio=(col,t)=>`<p class="vacio">${S.listo[col]===false?'Cargando...':t}${S.edit?' Usa «Añadir».':''}</p>`;
 
 function insignia(r){ // dibujo esquemático de la divisa
@@ -1300,7 +1330,7 @@ if(window.__PUBLIC__){cargaNoticias();setInterval(cargaNoticias,15*60*1000)}
 const porNivel=l=>[...l].sort((a,b)=>({Urgente:0,Importante:1}[a.nivel]??2)-({Urgente:0,Importante:1}[b.nivel]??2));
 const PUB=!!window.__PUBLIC__;
 const pp=f=>/^\d{1,3}% \d{1,3}%$/.test((f&&f.pos)||'')?f.pos:'50% 50%';
-const encBtn=(col,it)=>{const p=imgs(it)[0];return S.edit&&p?`<button class="btn mini" data-act="cambiaf" data-col="${col}" data-id="${it.id}" data-fid="${esc(p.id)}">Cambiar foto</button><button class="btn mini" data-act="encuadre" data-col="${col}" data-id="${it.id}" data-fid="${esc(p.id)}">Encuadrar foto</button>`:''};
+const encBtn=(col,it)=>{const p=imgs(it)[0];return S.edit&&p?`<button class="btn mini" data-act="editf" data-col="${col}" data-id="${it.id}" data-fid="${esc(p.id)}">Editar foto</button><button class="btn mini" data-act="cambiaf" data-col="${col}" data-id="${it.id}" data-fid="${esc(p.id)}">Cambiar foto</button><button class="btn mini" data-act="encuadre" data-col="${col}" data-id="${it.id}" data-fid="${esc(p.id)}">Encuadrar foto</button>`:''};
 const APART=['Quemas','Avispa velutina','Ordenanzas y tasas','Otros'];
 const R={
  ciudadania:l=>{const ap=APART.filter(a=>l.some(x=>(x.apartado||'Otros')===a));const fl=l.flatMap(x=>(x.files||[]).map(f=>({f,x})));$('ciuChips').innerHTML=(fl.length?`<a class="btn pri" href="#ciudadania" data-act="ciuir" data-a="Descargas">⭳ Descargas (${fl.length})</a>`:'')+ap.map(a=>`<a class="btn" href="#ciudadania" data-act="ciuir" data-a="${esc(a)}">${esc(a)}</a>`).join('');
@@ -1379,7 +1409,7 @@ function render(){
   $('al112sec').innerHTML=al112Html();
   {const av=porNivel(S.data.avisosweb);$('avisosTop').innerHTML=av.length?'<h2 class="blk">Tablón de anuncios</h2><div class="avtop">'+av.map(a=>avisoHtml(a,S.edit)).join('')+'</div>':''}
   for(const col in R){const el=$('b-'+col);if(el)el.innerHTML=R[col](S.data[col])}
-  document.querySelectorAll('.tools[data-sec]').forEach(t=>{const sec=t.dataset.sec;t.innerHTML=S.edit?(SEC_COL[sec]||[]).map(col=>`<button class="btn pri" data-act="add" data-col="${col}">Añadir ${COLS[col].uno}</button>`).join('')+`<button class="btn" data-act="secfoto" data-s="${sec}">Cambiar foto</button>`+(S.fotos[sec]?`<button class="btn" data-act="encuadre" data-col="secciones" data-id="${sec}" data-fid="${S.fotos[sec]}">Encuadrar foto</button>`:''):''});
+  document.querySelectorAll('.tools[data-sec]').forEach(t=>{const sec=t.dataset.sec;t.innerHTML=S.edit?(SEC_COL[sec]||[]).map(col=>`<button class="btn pri" data-act="add" data-col="${col}">Añadir ${COLS[col].uno}</button>`).join('')+`<button class="btn" data-act="secfoto" data-s="${sec}">Cambiar foto</button>`+(S.fotos[sec]?`<button class="btn" data-act="editf" data-col="secciones" data-id="${sec}" data-fid="${S.fotos[sec]}">Editar foto</button><button class="btn" data-act="encuadre" data-col="secciones" data-id="${sec}" data-fid="${S.fotos[sec]}">Encuadrar foto</button>`:''):''});
   cabNoticias();
   Object.keys(SECS).forEach(s=>{const h=$('v-'+s).querySelector('.head');h.style.setProperty('--ph',S.fotos[s]?`url("/_blob/${S.fotos[s]}")`:'none');h.style.setProperty('--php',pp((S.secFiles[s]||[])[0]))});
   const nl=todas().slice(0,6);
@@ -1485,6 +1515,76 @@ async function prepFoto(f){const ext=(f.name.split('.').pop()||'').toLowerCase()
   const m=2400,k=Math.min(1,m/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
   c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));if(!b)throw {code:'formato',message:'No se pudo preparar la foto «'+f.name+'».'};
   return new File([b],f.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'})}
+/* editor de fotos: se abre al subir fotos y con «Editar» en las ya subidas (quitar fondo, recortar, girar, luz y color) */
+const FE={tool:'varita'};
+const feSl=()=>({b:+$('fe-b').value,c:+$('fe-c').value,s:+$('fe-s').value});
+function feOpen(file,o={}){return new Promise(async res=>{
+  let bmp;try{bmp=await createImageBitmap(await prepFoto(file))}catch(e){toast('No se puede abrir «'+file.name+'» para editarla; se sube tal cual.');return res(file)}
+  const k=Math.min(1,2000/Math.max(bmp.width,bmp.height)),W=Math.max(1,Math.round(bmp.width*k)),H=Math.max(1,Math.round(bmp.height*k));
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(bmp,0,0,W,H);const img=g.getImageData(0,0,W,H),a=new Uint8ClampedArray(W*H);
+  for(let i=0;i<W*H;i++)a[i]=img.data[i*4+3];
+  Object.assign(FE,{file,res,W,H,img,a,hist:[],crop:null,touched:false,ini:{img:new ImageData(new Uint8ClampedArray(img.data),W,H),a:a.slice()}});
+  $('fe-b').value=$('fe-c').value=100;$('fe-s').value=100;$('fe-tit').textContent=o.titulo||'Editar foto';$('fe-n').textContent=o.n||'';$('fe-tal').hidden=o.sinCambios===false;
+  $('fed').showModal();feTool('varita');fePinta()})}
+function feFin(v){const r=FE.res;FE.res=null;if($('fed').open)$('fed').close();if(r)r(v)}
+function feSnap(){FE.hist.push({img:new ImageData(new Uint8ClampedArray(FE.img.data),FE.W,FE.H),a:FE.a.slice(),W:FE.W,H:FE.H});if(FE.hist.length>8)FE.hist.shift();FE.touched=true}
+function fePinta(){const {W,H,img,a}=FE,cv=$('fe-cv'),d=new ImageData(new Uint8ClampedArray(img.data),W,H);for(let i=0;i<W*H;i++)d.data[i*4+3]=a[i];
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}{const st=cv.closest('.fed-stage'),k=Math.min((st.clientWidth-32)/W,(st.clientHeight-32)/H,4);if(k>0){cv.style.width=Math.round(W*k)+'px';cv.style.height=Math.round(H*k)+'px'}}cv.getContext('2d').putImageData(d,0,0);const s=feSl();cv.style.filter=`brightness(${s.b}%) contrast(${s.c}%) saturate(${s.s}%)`;feCropPinta()}
+function feTool(t){FE.tool=t;FE.crop=null;document.querySelectorAll('#fed [data-fe-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.feTool===t));$('fe-recok').hidden=t!=='recorte';feCropPinta()}
+function fePos(e){const r=$('fe-cv').getBoundingClientRect();return {x:Math.max(0,Math.min(FE.W-1,Math.floor((e.clientX-r.left)*FE.W/r.width))),y:Math.max(0,Math.min(FE.H-1,Math.floor((e.clientY-r.top)*FE.H/r.height))),k:FE.W/r.width}}
+function feCropPinta(){const el=$('fe-crop'),c=FE.crop;if(!c||FE.tool!=='recorte'){el.hidden=true;return}const r=$('fe-cv').getBoundingClientRect(),k=r.width/FE.W;
+  el.hidden=false;Object.assign(el.style,{left:Math.min(c.x0,c.x1)*k+'px',top:Math.min(c.y0,c.y1)*k+'px',width:Math.abs(c.x1-c.x0)*k+'px',height:Math.abs(c.y1-c.y0)*k+'px'})}
+/* relleno por color: desde unas semillas, avanza mientras el color se parezca al de su semilla */
+function feRelleno(semillas,valor){const {W,H,img}=FE,d=img.data,t=+$('fe-tol').value,t2=t*t,vis=new Uint8Array(W*H),q=new Int32Array(W*H),sd=new Int32Array(W*H);let qh=0,qt=0;
+  const add=(p,s)=>{if(vis[p])return;const o=p*4,so=s*4,r=d[o]-d[so],g=d[o+1]-d[so+1],b=d[o+2]-d[so+2];if(r*r+g*g+b*b>t2)return;vis[p]=1;sd[p]=s;q[qt++]=p};
+  for(const p of semillas)add(p,p);
+  while(qh<qt){const p=q[qh++],s=sd[p],x=p%W;if(x>0)add(p-1,s);if(x<W-1)add(p+1,s);if(p>=W)add(p-W,s);if(p<W*(H-1))add(p+W,s)}
+  for(let p=0;p<W*H;p++)if(vis[p])FE.a[p]=valor;return qt}
+function feAuto(){feSnap();const {W,H}=FE,s=[];for(let x=0;x<W;x++)s.push(x,(H-1)*W+x);for(let y=0;y<H;y++)s.push(y*W,y*W+W-1);
+  const n=feRelleno(s.filter(p=>FE.a[p]>0),0);feSuave(true);fePinta();toast(n?'Fondo quitado. Ajusta la tolerancia o repasa con la varita.':'No se encontró un fondo liso en los bordes; usa la varita.')}
+function feSuave(sin){if(!sin)feSnap();const {W,H}=FE,a=FE.a,b=a.slice();for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x;if(!b[p])continue;
+  let n=0,z=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;n++;if(!b[yy*W+xx])z++}
+  if(z)a[p]=Math.round(b[p]*(1-z/n*.8))}}
+function fePincel(x,y,k){const r=Math.max(1,Math.round(+$('fe-br').value*k/2)),v=FE.tool==='borra'?0:255,{W,H}=FE;
+  for(let yy=Math.max(0,y-r);yy<=Math.min(H-1,y+r);yy++)for(let xx=Math.max(0,x-r);xx<=Math.min(W-1,x+r);xx++)if((xx-x)**2+(yy-y)**2<=r*r)FE.a[yy*W+xx]=v}
+function feGeom(W2,H2,map){const {W,img,a}=FE,ni=new ImageData(W2,H2),na=new Uint8ClampedArray(W2*H2);
+  for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){const p=map(x,y),q=y*W2+x;ni.data.set(img.data.subarray(p*4,p*4+4),q*4);na[q]=a[p]}
+  Object.assign(FE,{W:W2,H:H2,img:ni,a:na,crop:null})}
+function feRecorta(x0,y0,x1,y1){const w=x1-x0+1,h=y1-y0+1;if(w<4||h<4)return;feSnap();const W=FE.W;feGeom(w,h,(x,y)=>(y+y0)*W+x+x0);fePinta()}
+async function feSalida(){const s=feSl(),{W,H,a}=FE,d=new Uint8ClampedArray(FE.img.data),aj=s.b!==100||s.c!==100||s.s!==100;
+  if(!FE.touched&&!aj)return FE.file;
+  const B=s.b/100,C=s.c/100,S2=s.s/100;let tr=false;
+  for(let i=0;i<W*H;i++){const o=i*4;if(aj){let r=d[o]*B,g=d[o+1]*B,b=d[o+2]*B;r=(r-128)*C+128;g=(g-128)*C+128;b=(b-128)*C+128;const l=.2126*r+.7152*g+.0722*b;d[o]=l+(r-l)*S2;d[o+1]=l+(g-l)*S2;d[o+2]=l+(b-l)*S2}
+    d[o+3]=a[i];if(a[i]<255)tr=true}
+  const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(new ImageData(d,W,H),0,0);
+  const png=tr||/png/.test(FE.file.type),t=png?'image/png':'image/jpeg',bl=await new Promise(r=>c.toBlob(r,t,.92));if(!bl)return FE.file;
+  const f=new File([bl],FE.file.name.replace(/\.[^.]+$/,'')+(png?'.png':'.jpg'),{type:t});f.transp=tr;return f}
+$('fed').addEventListener('cancel',e=>{e.preventDefault();feFin(null)});
+$('fed').addEventListener('click',async e=>{const b=e.target.closest('[data-fe],[data-fe-tool]');if(!b)return;if(b.dataset.feTool)return feTool(b.dataset.feTool);
+  const k=b.dataset.fe,{W,H}=FE;
+  if(k==='cancel')return feFin(null);if(k==='tal')return feFin(FE.file);if(k==='ok'){b.disabled=true;try{feFin(await feSalida())}finally{b.disabled=false}return}
+  if(k==='auto')return feAuto();if(k==='suave'){feSuave();return fePinta()}
+  if(k==='blanco'){feSnap();for(let i=0;i<W*H;i++){if(FE.a[i]<255){const o=i*4,al=FE.a[i]/255;for(let j=0;j<3;j++)FE.img.data[o+j]=FE.img.data[o+j]*al+255*(1-al);FE.a[i]=255}}return fePinta()}
+  if(k==='rotr'){feSnap();feGeom(H,W,(x,y)=>(H-1-x)*W+y);return fePinta()}
+  if(k==='rotl'){feSnap();feGeom(H,W,(x,y)=>x*W+(W-1-y));return fePinta()}
+  if(k==='flip'){feSnap();feGeom(W,H,(x,y)=>y*W+(W-1-x));return fePinta()}
+  if(k==='recok'){const c=FE.crop;if(!c)return toast('Arrastra sobre la foto para marcar el recorte.');feRecorta(Math.min(c.x0,c.x1),Math.min(c.y0,c.y1),Math.max(c.x0,c.x1),Math.max(c.y0,c.y1));return feTool('varita')}
+  if(k==='ajusta'){let x0=W,y0=H,x1=-1,y1=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(FE.a[y*W+x]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    if(x1<0)return toast('No queda nada de la foto.');const m=Math.round(Math.max(W,H)*.02);feRecorta(Math.max(0,x0-m),Math.max(0,y0-m),Math.min(W-1,x1+m),Math.min(H-1,y1+m));return}
+  if(k==='undo'){const h=FE.hist.pop();if(!h)return toast('No hay nada que deshacer.');Object.assign(FE,{img:h.img,a:h.a,W:h.W,H:h.H,crop:null});return fePinta()}
+  if(k==='reset'){feSnap();Object.assign(FE,{img:new ImageData(new Uint8ClampedArray(FE.ini.img.data),FE.ini.img.width,FE.ini.img.height),a:FE.ini.a.slice(),W:FE.ini.img.width,H:FE.ini.img.height,crop:null});$('fe-b').value=$('fe-c').value=$('fe-s').value=100;return fePinta()}});
+['fe-b','fe-c','fe-s'].forEach(i=>$(i).addEventListener('input',()=>{const s=feSl();$('fe-cv').style.filter=`brightness(${s.b}%) contrast(${s.c}%) saturate(${s.s}%)`}));
+let feDown=false;
+$('fe-cv').addEventListener('pointerdown',e=>{e.preventDefault();const p=fePos(e),t=FE.tool;
+  if(t==='varita'||t==='recupera'){feSnap();feRelleno([p.y*FE.W+p.x],t==='varita'?0:255);return fePinta()}
+  feDown=true;$('fe-cv').setPointerCapture(e.pointerId);if(t==='recorte'){FE.crop={x0:p.x,y0:p.y,x1:p.x,y1:p.y};return feCropPinta()}
+  feSnap();fePincel(p.x,p.y,p.k);fePinta()});
+$('fe-cv').addEventListener('pointermove',e=>{if(!feDown)return;const p=fePos(e);if(FE.tool==='recorte'){FE.crop.x1=p.x;FE.crop.y1=p.y;return feCropPinta()}if(FE.tool==='borra'||FE.tool==='pinta'){fePincel(p.x,p.y,p.k);fePinta()}});
+['pointerup','pointercancel'].forEach(t=>$('fe-cv').addEventListener(t,()=>{feDown=false}));
+/* al subir: pasa por el editor (hasta 6 fotos; con más, se suben directamente) */
+async function pasaEditor(fs){const es=f=>!/gif/i.test(f.type)&&(/^image\//.test(f.type)||/\.(heic|heif|jpe?g|png|webp|avif|bmp)$/i.test(f.name)),im=fs.filter(es);
+  if(!im.length)return fs;if(im.length>6){toast('Son muchas fotos: se suben sin editar. Luego puedes usar «Editar» en cada una.');return fs}
+  const out=[];let i=0;for(const f of fs){if(!es(f)){out.push(f);continue}i++;const r=await feOpen(f,{n:im.length>1?`Foto ${i} de ${im.length}`:''});if(r)out.push(r)}return out}
 /* «Cambiar»: adapta la foto nueva al formato de la anterior (misma proporción recortando por el centro, mismo tamaño
    y mismo tipo; si la anterior era PNG se mantiene PNG, con su transparencia) */
 async function mismoFormato(f,old){if(!/^image\//.test(old.type||'')||/gif/.test(old.type||''))return f;
@@ -1493,7 +1593,7 @@ async function mismoFormato(f,old){if(!/^image\//.test(old.type||'')||/gif/.test
   const W=ob.width,H=ob.height,ra=W/H;let sw=nb.width,sh=nb.height;if(sw/sh>ra)sw=sh*ra;else sh=sw/ra;
   const sx=(nb.width-sw)/2,sy=(nb.height-sh)/2,cw=Math.max(1,Math.min(W,Math.round(sw))),ch=Math.max(1,Math.round(cw/ra));
   const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.imageSmoothingQuality='high';
-  const png=/png|webp/.test(old.type);if(!png){g.fillStyle='#fff';g.fillRect(0,0,cw,ch)}g.drawImage(nb,sx,sy,sw,sh,0,0,cw,ch);
+  const png=/png|webp/.test(old.type)||!!f.transp;if(!png){g.fillStyle='#fff';g.fillRect(0,0,cw,ch)}g.drawImage(nb,sx,sy,sw,sh,0,0,cw,ch);
   const t=png?'image/png':'image/jpeg',b=await new Promise(r=>c.toBlob(r,t,.9));if(!b)return f;
   return new File([b],f.name.replace(/\.[^.]+$/,'')+(png?'.png':'.jpg'),{type:t})}
 /* sube un archivo y devuelve su ficha {id,name,type,size}; lanza un error con mensaje claro */
@@ -1505,7 +1605,7 @@ async function subeArchivo(f,soloImg){const g=await prepFoto(f),type=/^image\//.
 function tipoDe(f){const x=f.name.split('.').pop().toLowerCase();if(/^video\//.test(f.type))return f.type;return {mp4:'video/mp4',m4v:'video/mp4',webm:'video/webm',mov:'video/quicktime',pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',csv:'text/csv',txt:'text/plain'}[x]}
 $('dirinp').addEventListener('change',e=>{const fs=[...e.target.files].filter(f=>/^(image|video)\//.test(f.type)||/\.(jpe?g|png|webp|gif|heic|heif|mp4|mov|webm|m4v)$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,'es',{numeric:true}));e.target.value='';
   if(!fs.length){toast('En esa carpeta no hay fotos ni vídeos.');return}subirLote(fs)});
-$('fileinp').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';subirLote(fs)});
+$('fileinp').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';subirLote(S.edit?await pasaEditor(fs):fs)});
 async function subirLote(fs){const e={target:{files:fs,value:''}};e.target.value='';if(!target||!fs.length)return;if(target.sec){const sec=target.sec,f=fs[0];toast('Subiendo...');try{const old=S.fotos[sec];const r=await subeArchivo(f,true);await S.db.doc('secciones/'+sec).set({files:[{id:r.id,name:r.name,type:r.type}]});if(old)S.assets.delete(old).catch(()=>{});toast('Foto cambiada')}catch(err){console.error(err);toast(err.message||'No se pudo subir la foto.')}return}const {col,id}=target,it=item(col,id);if(!it)return;
   if(target.swap){const fid=target.swap,files=[...(it.files||[])],i=files.findIndex(f=>f.id===fid);if(i<0)return;toast('Preparando la foto...');
     try{const nf=await mismoFormato(fs[0],files[i]),r=await subeArchivo(nf,true);files[i]={id:r.id,name:r.name,type:r.type,size:r.size};
@@ -1787,6 +1887,10 @@ document.addEventListener('click',async e=>{const ddb=e.target.closest('#menu .d
   if(act==='add')return abrir(col);
   if(act==='edit')return abrir(col,id);
   if(act==='folder'){target={col,id};return $('dirinp').click()}
+  if(act==='editf'){const fl=()=>col==='secciones'?(S.secFiles[id]||[]):((item(col,id)||{}).files||[]),old=fl().find(f=>f.id===fid);if(!old)return;let bl;try{bl=await (await fetch('/_blob/'+fid)).blob()}catch(err){return toast('No se pudo abrir la foto.')}
+    const f0=new File([bl],old.name||'foto.jpg',{type:bl.type||old.type||'image/jpeg'}),r=await feOpen(f0,{sinCambios:false});if(!r||r===f0)return;toast('Guardando la foto...');
+    try{const up=await subeArchivo(r,true),files=[...fl()],j=files.findIndex(f=>f.id===fid);if(j<0)return;files[j]={...files[j],id:up.id,name:up.name,type:up.type,size:up.size};
+      await (col==='secciones'?S.db.doc('secciones/'+id).set({files}):ref(col,id).update({files}));toast('Foto editada')}catch(err){console.error(err);toast(err.message||'No se pudo guardar la foto.')}return}
   if(act==='cambiaf'){const it=item(col,id),old=it&&(it.files||[]).find(f=>f.id===fid);if(!old)return;target={col,id,swap:fid};$('fileinp').accept=/^video\//.test(old.type||'')?'video/*':'image/*,.heic,.heif';return $('fileinp').click()}
   if(act==='file'){target={col,id};const it=item(col,id)||{};$('fileinp').accept=col==='bloques'&&it.tipo==='video'?'video/*':'image/*,video/*,.pdf,.csv,.txt';return $('fileinp').click()}
   if(act==='up'||act==='down'){const o=[...S.order],i=o.indexOf(b.dataset.s),j=i+(act==='up'?-1:1);if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];S.order=o;render();
