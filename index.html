@@ -1218,7 +1218,7 @@ function fileList(col,it){const d=docs(it),vh=col==='vehiculos'||col==='bloques'
    ${S.edit?`<button class="btn mini pel" data-act="delfile" data-col="${col}" data-id="${it.id}" data-fid="${esc(f.id)}">Quitar</button>`:''}</div>`).join('')}</div>`}
 function picList(col,it,skip){const vh=VID_EN_PIC.has(col)?vidHtml(col,it):'';return picList0(col,it,skip)+vh}
 function picList0(col,it,skip){const all=imgs(it),p=all.slice(skip||0); if(!p.length) return '';
-  return `<div class="pics">${p.map(f=>{const cov=all[0]&&all[0].id===f.id,a=`data-col="${col}" data-id="${it.id}" data-fid="${esc(f.id)}"`;return `<div class="pic${cov?' cov':''}"><img src="/_blob/${esc(f.id)}" alt="${esc(f.name||'')}" loading="lazy" style="object-position:${pp(f)}">${S.edit?`${cov?'<span class="covtag">★ Portada</span>':''}<span class="pbtns">${cov||all.length<2?'':`<button class="btn mini" data-act="portada" ${a} title="Usar como foto de portada">★ Portada</button>`}<button class="btn mini" data-act="encuadre" ${a} title="Centrar la foto">Centrar</button><button class="btn mini pel" data-act="delfile" ${a}>Quitar</button></span>`:''}</div>`}).join('')}</div>`}
+  return `<div class="pics">${p.map(f=>{const cov=all[0]&&all[0].id===f.id,a=`data-col="${col}" data-id="${it.id}" data-fid="${esc(f.id)}"`;return `<div class="pic${cov?' cov':''}"><img src="/_blob/${esc(f.id)}" alt="${esc(f.name||'')}" loading="lazy" style="object-position:${pp(f)}">${S.edit?`${cov?'<span class="covtag">★ Portada</span>':''}<span class="pbtns">${cov||all.length<2?'':`<button class="btn mini" data-act="portada" ${a} title="Usar como foto de portada">★ Portada</button>`}<button class="btn mini" data-act="cambiaf" ${a} title="Sustituir por otra foto con el mismo formato y tamaño">Cambiar</button><button class="btn mini" data-act="encuadre" ${a} title="Centrar la foto">Centrar</button><button class="btn mini pel" data-act="delfile" ${a}>Quitar</button></span>`:''}</div>`}).join('')}</div>`}
 const vacio=(col,t)=>`<p class="vacio">${S.listo[col]===false?'Cargando...':t}${S.edit?' Usa «Añadir».':''}</p>`;
 
 function insignia(r){ // dibujo esquemático de la divisa
@@ -1300,7 +1300,7 @@ if(window.__PUBLIC__){cargaNoticias();setInterval(cargaNoticias,15*60*1000)}
 const porNivel=l=>[...l].sort((a,b)=>({Urgente:0,Importante:1}[a.nivel]??2)-({Urgente:0,Importante:1}[b.nivel]??2));
 const PUB=!!window.__PUBLIC__;
 const pp=f=>/^\d{1,3}% \d{1,3}%$/.test((f&&f.pos)||'')?f.pos:'50% 50%';
-const encBtn=(col,it)=>{const p=imgs(it)[0];return S.edit&&p?`<button class="btn mini" data-act="encuadre" data-col="${col}" data-id="${it.id}" data-fid="${esc(p.id)}">Encuadrar foto</button>`:''};
+const encBtn=(col,it)=>{const p=imgs(it)[0];return S.edit&&p?`<button class="btn mini" data-act="cambiaf" data-col="${col}" data-id="${it.id}" data-fid="${esc(p.id)}">Cambiar foto</button><button class="btn mini" data-act="encuadre" data-col="${col}" data-id="${it.id}" data-fid="${esc(p.id)}">Encuadrar foto</button>`:''};
 const APART=['Quemas','Avispa velutina','Ordenanzas y tasas','Otros'];
 const R={
  ciudadania:l=>{const ap=APART.filter(a=>l.some(x=>(x.apartado||'Otros')===a));const fl=l.flatMap(x=>(x.files||[]).map(f=>({f,x})));$('ciuChips').innerHTML=(fl.length?`<a class="btn pri" href="#ciudadania" data-act="ciuir" data-a="Descargas">⭳ Descargas (${fl.length})</a>`:'')+ap.map(a=>`<a class="btn" href="#ciudadania" data-act="ciuir" data-a="${esc(a)}">${esc(a)}</a>`).join('');
@@ -1340,7 +1340,7 @@ const R={
   return l.map(i=>`<div class="row"><div class="main"><b>${esc(i.titulo)}</b><span class="muted">${esc(i.texto)}</span></div><span class="pill">${esc(i.tipo)}</span><span class="muted num small">${esc(fecha(i.fecha))}</span>${galHtml(imgs(i),i.titulo)}${vidHtml('intervenciones',i)}${S.edit?picList0('intervenciones',i):''}${itemTools('intervenciones',i)}</div>`).join('')},
  plantilla(l){ const t=l.reduce((s,p)=>s+(parseInt(p.numero)||0),0); $('plantillaTotal').textContent=t?`${t} personas en total.`:'';
   if(!l.length) return vacio('plantilla','Plantilla pendiente de añadir.');
-  return l.map(p=>{const im=imgs(p)[0];return `<div class="row"><div class="rango main">${im?`<img class="ins" src="/_blob/${esc(im.id)}" alt="Divisa de ${esc(p.rango)}">`:insignia(p.rango)}<div><b>${esc(p.rango)}</b><span class="muted">${esc(p.nota)}</span></div><span class="n num">${esc(p.numero)}</span></div>${galHtml(imgs(p).slice(1),p.rango)}${vidHtml('plantilla',p)}${S.edit&&imgs(p).length?`<details class="fc-pics"><summary>Fotos (${imgs(p).length}) · la primera es la divisa</summary>${picList0('plantilla',p)}</details>`:''}${itemTools('plantilla',p)}</div>`}).join('')},
+  return l.map(p=>{const im=imgs(p)[0];return `<div class="row"><div class="rango main">${im?`<img class="ins" src="/_blob/${esc(im.id)}" alt="Divisa de ${esc(p.rango)}">`:insignia(p.rango)}<div><b>${esc(p.rango)}</b><span class="muted">${esc(p.nota)}</span></div><span class="n num">${esc(p.numero)}</span></div>${galHtml(imgs(p).slice(1),p.rango)}${vidHtml('plantilla',p)}${S.edit&&imgs(p).length?`<details class="fc-pics" open><summary>Fotos (${imgs(p).length}) · la primera es la divisa · «Cambiar» la sustituye con el mismo formato</summary>${picList0('plantilla',p)}</details>`:''}${itemTools('plantilla',p)}</div>`}).join('')},
  formacion:l=>formCards(l),
  prevbotones:l=>botonera('prevbotones',l,''),
  vehiculos(l){ if(!l.length) return vacio('vehiculos','Vehículos pendientes de añadir.');
@@ -1485,6 +1485,17 @@ async function prepFoto(f){const ext=(f.name.split('.').pop()||'').toLowerCase()
   const m=2400,k=Math.min(1,m/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
   c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));if(!b)throw {code:'formato',message:'No se pudo preparar la foto «'+f.name+'».'};
   return new File([b],f.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'})}
+/* «Cambiar»: adapta la foto nueva al formato de la anterior (misma proporción recortando por el centro, mismo tamaño
+   y mismo tipo; si la anterior era PNG se mantiene PNG, con su transparencia) */
+async function mismoFormato(f,old){if(!/^image\//.test(old.type||'')||/gif/.test(old.type||''))return f;
+  let ob,nb;try{ob=await createImageBitmap(await (await fetch('/_blob/'+old.id)).blob())}catch(e){return f}
+  try{nb=await createImageBitmap(await prepFoto(f))}catch(e){throw {code:'formato',message:'No se puede leer la foto «'+f.name+'». Si es del iPhone (HEIC), guárdala como JPG.'}}
+  const W=ob.width,H=ob.height,ra=W/H;let sw=nb.width,sh=nb.height;if(sw/sh>ra)sw=sh*ra;else sh=sw/ra;
+  const sx=(nb.width-sw)/2,sy=(nb.height-sh)/2,cw=Math.max(1,Math.min(W,Math.round(sw))),ch=Math.max(1,Math.round(cw/ra));
+  const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');g.imageSmoothingQuality='high';
+  const png=/png|webp/.test(old.type);if(!png){g.fillStyle='#fff';g.fillRect(0,0,cw,ch)}g.drawImage(nb,sx,sy,sw,sh,0,0,cw,ch);
+  const t=png?'image/png':'image/jpeg',b=await new Promise(r=>c.toBlob(r,t,.9));if(!b)return f;
+  return new File([b],f.name.replace(/\.[^.]+$/,'')+(png?'.png':'.jpg'),{type:t})}
 /* sube un archivo y devuelve su ficha {id,name,type,size}; lanza un error con mensaje claro */
 async function subeArchivo(f,soloImg){const g=await prepFoto(f),type=/^image\//.test(g.type)?g.type:tipoDe(g);
   if(!type)throw {code:'tipo',message:'«'+f.name+'»: tipo de archivo no admitido.'};if(soloImg&&!/^(image|video)/.test(type))throw {code:'tipo',message:'«'+f.name+'» no es una foto ni un vídeo.'};
@@ -1496,6 +1507,9 @@ $('dirinp').addEventListener('change',e=>{const fs=[...e.target.files].filter(f=
   if(!fs.length){toast('En esa carpeta no hay fotos ni vídeos.');return}subirLote(fs)});
 $('fileinp').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';subirLote(fs)});
 async function subirLote(fs){const e={target:{files:fs,value:''}};e.target.value='';if(!target||!fs.length)return;if(target.sec){const sec=target.sec,f=fs[0];toast('Subiendo...');try{const old=S.fotos[sec];const r=await subeArchivo(f,true);await S.db.doc('secciones/'+sec).set({files:[{id:r.id,name:r.name,type:r.type}]});if(old)S.assets.delete(old).catch(()=>{});toast('Foto cambiada')}catch(err){console.error(err);toast(err.message||'No se pudo subir la foto.')}return}const {col,id}=target,it=item(col,id);if(!it)return;
+  if(target.swap){const fid=target.swap,files=[...(it.files||[])],i=files.findIndex(f=>f.id===fid);if(i<0)return;toast('Preparando la foto...');
+    try{const nf=await mismoFormato(fs[0],files[i]),r=await subeArchivo(nf,true);files[i]={id:r.id,name:r.name,type:r.type,size:r.size};
+      await ref(col,id).update({files});toast('Foto cambiada')}catch(err){console.error(err);toast(err.message||'No se pudo cambiar la foto.')}return}
   const files=[...(it.files||[])],errs=[];let ok=0,n=0;toast('Subiendo...');
   for(const f of fs){n++;if(fs.length>2)toast(`Subiendo ${n} de ${fs.length}…`);try{files.push(await subeArchivo(f,!!COLS[col].img));ok++}catch(err){console.error(err);errs.push(err.message||'error')}}
   if(!ok){toast(errs[0]||'No se pudo subir.');return}
@@ -1773,6 +1787,7 @@ document.addEventListener('click',async e=>{const ddb=e.target.closest('#menu .d
   if(act==='add')return abrir(col);
   if(act==='edit')return abrir(col,id);
   if(act==='folder'){target={col,id};return $('dirinp').click()}
+  if(act==='cambiaf'){const it=item(col,id),old=it&&(it.files||[]).find(f=>f.id===fid);if(!old)return;target={col,id,swap:fid};$('fileinp').accept=/^video\//.test(old.type||'')?'video/*':'image/*,.heic,.heif';return $('fileinp').click()}
   if(act==='file'){target={col,id};const it=item(col,id)||{};$('fileinp').accept=col==='bloques'&&it.tipo==='video'?'video/*':'image/*,video/*,.pdf,.csv,.txt';return $('fileinp').click()}
   if(act==='up'||act==='down'){const o=[...S.order],i=o.indexOf(b.dataset.s),j=i+(act==='up'?-1:1);if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];S.order=o;render();
     try{await S.db.doc('config/layout').set({order:o,menu:S.menu||MENU_DEF,oculto:S.oculto})}catch(err){toast('No se pudo guardar el orden.')}return}
