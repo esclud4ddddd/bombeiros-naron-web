@@ -89,16 +89,20 @@ function cabecera(){const r=lista('redes');
 }
 
 /* --------- portada según el modelo --------- */
-function heroFotos(){const fs=[];for(const n of noticias()){const f=imgs(n)[0];if(f&&!fs.includes(blob(f)))fs.push(blob(f));if(fs.length>=3)break}
-  for(const k of ['servicio','vehiculos','prevencion','alertas','plantilla']){const u=fotoSec(k);if(u&&!fs.includes(u))fs.push(u)}return fs.slice(0,5)}
+/* fotos de portada: las que eliges en tu página privada («Fotos de portada de los modelos»); si no hay, se usan fotos de noticias y secciones */
+function heroFotos(){const el=lista('portadas').filter(x=>imgs(x)[0]).map(x=>{const f=imgs(x)[0];return {u:blob(f),pos:pp(f),t:x.titulo,x:x.texto,url:x.url}});if(el.length)return el;
+  const fs=[];for(const n of noticias()){const f=imgs(n)[0];if(f&&!fs.some(o=>o.u===blob(f)))fs.push({u:blob(f),pos:pp(f)});if(fs.length>=3)break}
+  for(const k of ['servicio','vehiculos','prevencion','alertas','plantilla']){const u=fotoSec(k);if(u&&!fs.some(o=>o.u===u))fs.push({u,pos:'50% 50%'})}return fs.slice(0,6)}
 const ACC={avisos:['avisos','Tablón de anuncios'],alertas:['alertas','Alertas 112'],convocatorias:['convocatorias','Convocatorias'],prevencion:['prevencion','Prevención'],
  memorias:['memorias','Memorias de actividades'],personal:['personal','Acceso personal','/personal'],contacto:['contacto','Contacta con nosotros'],mapas:['mapas','Mapas'],formacion:['formacion','Formación'],vehiculos:['vehiculos','Vehículos']};
 const accHtml=(ks,tres)=>`<section class="acc${tres?' tres':''}"><div class="w"><div class="g">${ks.map(k=>{const a=ACC[k];return `<a href="${a[2]||'#'+k}">${ic(a[0])}${esc(a[1])}</a>`}).join('')}</div></div></section>`;
 const tt=(a,b,h)=>`<div class="tt"><small>${esc(a)} <i>| ${esc(b)}</i></small><h2>${esc(h)}</h2></div>`;
 function portada(){const fs=heroFotos(),L=M.id,nl=noticias();
-  let h=`<section class="hero" id="hero">${(L==='concello'?fs:fs.slice(0,1)).map((u,i)=>`<div class="sl${i?'':' on'}" style="background-image:url('${esc(u)}')"></div>`).join('')}
-   <div class="txt"><div class="w"><h1>${L==='igualdade'?'Bombeiros en <span>NARÓN</span>':'Benvid@ a <span>BOMBEIROS NARÓN</span>'}</h1><p>${L==='biblioteca'?'Servicio de Prevención, Extinción de Incendios y Salvamento. Emergencias: 112 · 080.':'Prevención, extinción de incendios y salvamento en el Concello de Narón, las 24 horas.'}</p></div></div>
-   ${L==='concello'&&fs.length>1?`<div class="dots">${fs.map((_,i)=>`<button type="button" class="${i?'':'on'}" data-sl="${i}" aria-label="Imagen ${i+1}"></button>`).join('')}</div>`:''}</section>`;
+  const T0=L==='igualdade'?'Bombeiros en <span>NARÓN</span>':'Benvid@ a <span>BOMBEIROS NARÓN</span>',X0=L==='biblioteca'?'Servicio de Prevención, Extinción de Incendios y Salvamento. Emergencias: 112 · 080.':'Prevención, extinción de incendios y salvamento en el Concello de Narón, las 24 horas.';
+  const go=u=>{const v=String(u||'');return /^#[a-z]+$/.test(v)?v:href(v)};
+  let h=`<section class="hero${L==='concello'?'':' alto'}" id="hero">${fs.map((o,i)=>`<div class="sl${i?'':' on'}"><div class="bgi" style="background-image:url('${esc(o.u)}');background-position:${esc(o.pos)}"></div>
+   <div class="txt"><div class="w"><h1>${o.t?esc(o.t):T0}</h1><p>${esc(o.x||'')||X0}</p>${go(o.url)?`<a class="btn" href="${esc(go(o.url))}"${/^https/.test(go(o.url))?' target="_blank" rel="noopener"':''}>Ver más ›</a>`:''}</div></div></div>`).join('')}
+   ${fs.length>1?`<button type="button" class="hnav pr" data-sl="-1" aria-label="Foto anterior">‹</button><button type="button" class="hnav nx" data-sl="+1" aria-label="Foto siguiente">›</button><div class="dots">${fs.map((_,i)=>`<button type="button" class="${i?'':'on'}" data-sl="${i}" aria-label="Imagen ${i+1}"></button>`).join('')}</div>`:''}</section>`;
   if(L==='concello'){
     h+=accHtml(['avisos','alertas','convocatorias','prevencion','memorias','personal']);
     h+=`<section class="blq"><div class="w">${tt('Noticias','Bombeiros Narón','Narón al día')}<div class="news cuatro">${nl.slice(0,4).map(n=>nwHtml(n)).join('')||vacio('Aún no hay noticias.')}</div><a class="mas" href="#noticias">Descubre más ›</a></div></section>`;
@@ -165,15 +169,15 @@ function pagina(k){const g=grupo(k),f=fotoSec(k);
 
 /* --------- render, rutas y visor --------- */
 let slI=0,slT=null;
-function pinta(){cabecera();const k=(location.hash||'#inicio').slice(1);const pg=R[k]?k:'inicio';
+function pinta(){slI=0;cabecera();const k=(location.hash||'#inicio').slice(1);const pg=R[k]?k:'inicio';
   $('#main').innerHTML=pg==='inicio'?portada():pagina(pg);
   document.querySelectorAll('.nav>div[data-g]').forEach(d=>d.classList.toggle('on',!!(grupo(pg)&&grupo(pg)[0]===d.dataset.g)));
   document.title=(pg==='inicio'?'':PG[pg]+' · ')+'Bombeiros Narón';
-  clearInterval(slT);const sl=document.querySelectorAll('#hero .sl');if(sl.length>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches)slT=setInterval(()=>verSl(slI+1),6000)}
+  clearInterval(slT);const sl=document.querySelectorAll('#hero .sl');if(sl.length>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches)slT=setInterval(()=>verSl(slI+1),6500)}
 function verSl(i){const sl=document.querySelectorAll('#hero .sl'),d=document.querySelectorAll('#hero .dots button');if(!sl.length)return;slI=(i+sl.length)%sl.length;sl.forEach((s,j)=>s.classList.toggle('on',j===slI));d.forEach((b,j)=>b.classList.toggle('on',j===slI))}
 addEventListener('hashchange',()=>{anio='';$('#nav')&&$('#nav').classList.remove('open');pinta();scrollTo(0,0)});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-sl],[data-gal],[data-y],.nav>div>button');if(!t)return;
-  if(t.dataset.sl!=null)return verSl(+t.dataset.sl);
+  if(t.dataset.sl!=null){const v=t.dataset.sl;clearInterval(slT);slT=setInterval(()=>verSl(slI+1),6500);return verSl(/^[+-]/.test(v)?slI+ +v:+v)}
   if(t.dataset.y!=null){anio=t.dataset.y;return pinta()}
   if(t.dataset.gal)return visor(t.dataset.gal.split(','),+t.dataset.i);
   if(matchMedia('(max-width:1020px)').matches)t.parentElement.classList.toggle('abre')});

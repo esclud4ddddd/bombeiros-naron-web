@@ -279,6 +279,8 @@ h2.blk{font-size:1.35rem;margin:30px 0 12px;padding-left:12px;border-left:5px so
 .slide .cap{position:relative;z-index:2}
 .slide:has(.sfoto) .stag,.slide:has(.sfoto) .sbig{display:none}
 .avtop{display:grid;gap:12px}
+#portd{width:min(1100px,calc(100vw - 24px));max-height:92vh}
+#portd .pth{aspect-ratio:16/7}
 dialog.fed{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--bg);color:var(--ink)}
 dialog.fed[open]{display:flex;flex-direction:column}
 .fed-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--surface)}
@@ -1105,6 +1107,8 @@ body:has(#edbar:not([hidden])) #editfab{bottom:calc(70px + env(safe-area-inset-b
 <dialog id="subp"><div class="shead" id="sp-head"><div class="shead-in"><div class="sbar"><button type="button" class="btn sback" data-x="sp-c">← Volver</button><button type="button" class="edfab edin" data-edtg hidden aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg><span>Editar</span></button></div><div><span class="label" id="sp-sec">Prevención</span><h2 id="sp-tit"></h2><p id="sp-txt"></p></div></div></div>
   <div class="sbody"><div class="sfil" id="sp-fil"></div><div id="sp-add"></div><div class="sgrid" id="sp-grid"></div></div></dialog>
 <dialog id="bqd"><div class="vhead"><div><div id="bqd-etq"></div><span class="bqd-tipo" id="bqd-tipo"></span><h3 id="bqd-tit"></h3></div><button type="button" class="btn" data-x="bqd-c">Cerrar</button></div><div id="bqd-body"></div></dialog>
+<dialog id="portd" aria-label="Fotos de portada de los modelos"><div class="vhead"><div><h3>Fotos de portada de los modelos</h3><p class="muted small" style="margin:4px 0 0">Las fotos que pasan solas arriba en los modelos de <a href="https://bombeiros-naron-web.vercel.app/modelos/" target="_blank" rel="noopener">/modelos</a>. Van en este orden (usa ↑ ↓); cada una puede llevar su título, texto y enlace. Si no hay ninguna, se usan fotos de noticias y secciones.</p></div><button type="button" class="btn" data-x="pt-c">Cerrar</button></div>
+  <div class="pgrid" id="b-portadas" style="margin-top:14px"></div><div class="tools" id="portTools" style="margin-top:16px"></div></dialog>
 <dialog id="priv"><div class="phead"><img src="escudo.png" alt=""><div><h3>Acceso personal</h3><small>Bombeiros Narón · elige el módulo con el que vas a trabajar</small></div><button type="button" class="edfab edin" data-edtg hidden aria-pressed="false" style="margin-left:auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg><span>Editar</span></button><button type="button" class="btn" data-x="priv-c">✕ Cerrar</button></div>
   <div class="pbody"><div class="pgrid" id="b-personal"></div><div class="tools" id="privTools" style="margin-top:16px"></div></div></dialog>
 <dialog id="enc"><h3>Encuadrar foto</h3><p class="muted small" style="margin:6px 0 10px">Pulsa o arrastra sobre la foto el punto que tiene que quedar siempre a la vista.</p>
@@ -1133,7 +1137,7 @@ body:has(#edbar:not([hidden])) #editfab{bottom:calc(70px + env(safe-area-inset-b
 </div><div class="fed-stage"><div class="fed-wrap"><canvas id="fe-cv"></canvas><div id="fe-crop" hidden></div></div></div></div></dialog>
 <dialog id="vgrp"><div class="vhead"><h3 id="vg-tit"></h3><button type="button" class="btn" data-x="vg-c">Cerrar</button></div><div id="vg-list"></div></dialog>
 <button type="button" class="edfab" id="editfab" data-edtg hidden aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg><span>Editar</span></button>
-<div id="edbar" hidden><div class="wrap"><b>Edición</b><button class="btn mini" data-act="edtext" aria-pressed="false">Editar textos</button><button class="btn mini" data-act="tema">Colores y botones</button><button class="btn mini" data-act="alertasbar" id="alBarBtn">Barra de alertas: visible</button><button class="btn mini" data-act="add" data-col="avisosweb">Añadir anuncio</button><button class="btn mini" data-act="add" data-col="menuextra">Añadir enlace al menú</button><button class="btn mini pri" data-act="exportar">Descargar para Vercel</button></div></div>
+<div id="edbar" hidden><div class="wrap"><b>Edición</b><button class="btn mini" data-act="edtext" aria-pressed="false">Editar textos</button><button class="btn mini" data-act="tema">Colores y botones</button><button class="btn mini" data-act="portadas">Fotos de portada (modelos)</button><button class="btn mini" data-act="alertasbar" id="alBarBtn">Barra de alertas: visible</button><button class="btn mini" data-act="add" data-col="avisosweb">Añadir anuncio</button><button class="btn mini" data-act="add" data-col="menuextra">Añadir enlace al menú</button><button class="btn mini pri" data-act="exportar">Descargar para Vercel</button></div></div>
 <input type="file" id="fileinp" hidden multiple><input type="file" id="dirinp" hidden multiple webkitdirectory directory>
 <div id="toast" hidden role="status"></div>
 
@@ -1194,6 +1198,7 @@ const COLS={
  avisosweb:{uno:'anuncio',acc:DOCS,both:1,f:[['titulo','Título'],['texto','Texto','area'],['nivel','Nivel','sel',['Informativo','Importante','Urgente']],['fecha','Fecha (opcional)','date'],['url','Enlace: #seccion o https://... (opcional)'],['fuente','Fuente (opcional: si lo dejas vacío se pone la web del enlace)']]},
  mapasweb:{uno:'mapa',acc:IMGS,img:1,f:[['titulo','Título'],['url','Página del mapa (https://...)'],['detalle','Descripción (opcional)','area']]},
  personal:{uno:'módulo',acc:IMGS,img:1,f:[['nombre','Nombre'],['detalle','Descripción'],['url','Enlace (https://...)']]},
+ portadas:{uno:'foto de portada',acc:IMGS,img:1,f:[['titulo','Título sobre la foto (opcional; vacío = «Benvid@ a BOMBEIROS NARÓN»)'],['texto','Texto pequeño (opcional)','area'],['url','Botón «Ver más»: #seccion o https://... (opcional)']]},
  ciudadania:{uno:'ficha para la ciudadanía',acc:DOCS,f:[['apartado','Apartado','sel',['Quemas','Avispa velutina','Ordenanzas y tasas','Otros']],['titulo','Título'],['texto','Texto','area'],['url','Enlace (https://..., opcional)']]},
  directo:{uno:'acceso directo',nofile:1,f:[['nombre','Nombre'],['url','Destino: #seccion o https://...']]},
  historia:{uno:'hito de la historia',acc:IMGS,img:1,f:[['anio','Año o fecha'],['titulo','Título'],['texto','Texto','area']]},
@@ -1348,6 +1353,7 @@ const R={
    const th=p?`<img src="/_blob/${esc(p.id)}" alt="" style="object-position:${pp(p)}">`:(k?k[1]:MOD_GEN);
    return `<div class="pmod">${u?`<a class="pcard" href="${esc(u)}" target="_blank" rel="noopener">`:'<div class="pcard">'}<span class="pth">${th}</span><span class="ptx"><b>${esc(d.nombre)}</b><small>${esc(d.detalle)}</small><i>${u?'Entrar ↗':'Falta el enlace'}</i></span>${u?'</a>':'</div>'}${S.edit?picList('personal',d):''}${encBtn('personal',d)}${itemTools('personal',d)}</div>`}).join(''):vacio('personal','Aún no hay módulos.'),
  avisosweb:l=>l.length?porNivel(l).map(a=>avisoHtml(a,1)).join(''):vacio('avisosweb','No hay anuncios en el tablón.'),
+ portadas:l=>l.length?l.map((d,i)=>{const p=imgs(d)[0];return `<div class="pmod"><div class="pcard"><span class="pth">${p?`<img src="/_blob/${esc(p.id)}" alt="" style="object-position:${pp(p)}">`:'<span style="display:grid;place-items:center;height:100%;color:var(--muted)">Sin foto: pulsa «Subir»</span>'}</span><span class="ptx"><b>${i+1}. ${esc(d.titulo||'Benvid@ a BOMBEIROS NARÓN')}</b><small>${esc(d.texto||'')}</small></span></div>${S.edit?`<span class="tools"><button class="btn mini" data-act="pmv" data-col="portadas" data-id="${d.id}" data-d="-1">↑ Antes</button><button class="btn mini" data-act="pmv" data-col="portadas" data-id="${d.id}" data-d="1">↓ Después</button></span>`:''}${S.edit?picList('portadas',d):''}${encBtn('portadas',d)}${itemTools('portadas',d)}</div>`}).join(''):vacio('portadas','Aún no has elegido fotos de portada.'),
  rapidos:l=>l.map(d=>{const u=dest(d.url);return `<span class="qc"><a href="${esc(u||'#inicio')}"${u&&u[0]!=='#'?' target="_blank" rel="noopener"':''}>${esc(d.nombre)}</a>${S.edit?`<button class="btn mini" data-act="edit" data-col="rapidos" data-id="${d.id}" aria-label="Editar">✎</button><button class="btn mini pel" data-act="del" data-col="rapidos" data-id="${d.id}" aria-label="Eliminar">✕</button>`:''}</span>`}).join('')+(S.edit?'<button class="btn mini pri" data-act="add" data-col="rapidos">Añadir acceso</button>':''),
  infoservicio:bloques('infoservicio'),infoprevencion:bloques('infoprevencion'),mapastiempo:links('mapastiempo'),enlaces:links('enlaces'),
  noticias(l){ l=S.edit?todasLista(true):todasLista();
@@ -1427,6 +1433,7 @@ function render(){
   if(spRef&&$('subp').open)subPinta();
   if(bqdId&&$('bqd').open)bqDetalle(bqdId);
   $('privTools').innerHTML=S.edit?'<button class="btn mini pri" data-act="add" data-col="personal">Añadir módulo</button>':'';
+  $('portTools').innerHTML=S.edit?'<button class="btn pri" data-act="add" data-col="portadas">Añadir foto de portada</button>':'<p class="muted small">Pulsa «Editar» para cambiarlas.</p>';
   $('edbar').hidden=!S.edit;document.body.classList.toggle('edtext',S.edit&&S.edText);
   $('edNote').innerHTML=S.edit?'<div class="note"><b>Modo edición.</b> Solo tú, como propietario, puedes editar. En el menú lateral: flechas para mover los apartados y ★ para ponerlos en el menú superior. En la barra de abajo: «Editar textos» deja cambiar cualquier texto, botón o enlace de la página, también adónde lleva (pulsa encima); también colores, botones, avisos y enlaces del menú. Las alertas del 112 se ponen solas en la web pública. Las noticias del carrusel se añaden en Noticias. Dentro de cada sección puedes cambiar su foto, añadir fichas y subir archivos: PDF, imágenes, CSV y TXT, hasta 20 MB.</div>':'';
   const av=S.data.avisos,ord={rojo:3,naranja:2,amarillo:1},top=[...av].sort((a,b)=>(ord[b.nivel]||0)-(ord[a.nivel]||0))[0];
@@ -1852,7 +1859,7 @@ function abreTema(){const t=S.cfg.tema||{},cs=getComputedStyle(document.document
   $('t-boton').value=t.boton||'redondo';$('t-relleno').value=t.relleno||'relleno';$('t-anim').checked=t.anim!==false;$('t-carAuto').checked=t.carAuto!==false;$('t-carSecs').value=t.carSecs||6;$('t-alertas').checked=t.alertasBar!==false;$('tema').showModal()}
 async function guardaTema(t){S.cfg.tema=t;$('tema').close();render();try{await S.db.doc('config/tema').set(t);toast('Guardado')}catch(err){toast('No se pudo guardar. Inténtalo de nuevo.')}}
 $('tema-f').addEventListener('submit',e=>{e.preventDefault();guardaTema({accent:$('t-accent').value,menu:$('t-menu').value,pie:$('t-pie').value,boton:$('t-boton').value,relleno:$('t-relleno').value,anim:$('t-anim').checked,carAuto:$('t-carAuto').checked,carSecs:+$('t-carSecs').value||6,alertasBar:$('t-alertas').checked})});
-document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;const a=x.dataset.x;if(a==='enc-c')$('enc').close();if(a==='enc-r')encPon('50% 50%');if(a==='enc-g')encGuarda();if(a==='vd-c')$('vehd').close();if(a==='bd-c')$('btnd').close();if(a==='sp-c'){$('subp').close();spRef=null}if(a==='bqd-c'){$('bqd').close();bqdId=null}if(a==='ht-c')$('heat').close();if(a==='vg-c')$('vgrp').close();if(a==='priv-c')$('priv').close();if(a==='txt-c')$('txt').close();if(a==='tema-c')$('tema').close();if(a==='txt-r')guardaTexto(null,'',true);if(a==='tema-r')guardaTema({})});
+document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;const a=x.dataset.x;if(a==='enc-c')$('enc').close();if(a==='pt-c')$('portd').close();if(a==='enc-r')encPon('50% 50%');if(a==='enc-g')encGuarda();if(a==='vd-c')$('vehd').close();if(a==='bd-c')$('btnd').close();if(a==='sp-c'){$('subp').close();spRef=null}if(a==='bqd-c'){$('bqd').close();bqdId=null}if(a==='ht-c')$('heat').close();if(a==='vg-c')$('vgrp').close();if(a==='priv-c')$('priv').close();if(a==='txt-c')$('txt').close();if(a==='tema-c')$('tema').close();if(a==='txt-r')guardaTexto(null,'',true);if(a==='tema-r')guardaTema({})});
 
 document.addEventListener('click',async e=>{const ddb=e.target.closest('#menu .dd>button');if(ddb){const o=ddb.parentElement.classList.toggle('open');ddb.setAttribute('aria-expanded',o);return}
   const ac=e.target.closest('#accbtn');if(ac&&!PUB){e.preventDefault();$('priv').showModal();return}
@@ -1873,6 +1880,9 @@ document.addEventListener('click',async e=>{const ddb=e.target.closest('#menu .d
   if(!S.edit)return;
   if(act==='edtext'){S.edText=!S.edText;b.setAttribute('aria-pressed',S.edText);toast(S.edText?'Pulsa cualquier texto fijo de la página para cambiarlo.':'Edición de textos desactivada.');return render()}
   if(act==='tema')return abreTema();
+  if(act==='portadas')return $('portd').showModal();
+  if(act==='pmv'){const l=S.data.portadas,i=l.findIndex(x=>x.id===id),j=i+ +b.dataset.d;if(i<0||j<0||j>=l.length)return;let oa=+l[i].orden||i+1,oc=+l[j].orden||j+1;if(oa===oc)oc=oa+(j>i?1:-1);
+    try{await ref('portadas',l[i].id).update({orden:oc});await ref('portadas',l[j].id).update({orden:oa})}catch(err){toast('No se pudo mover la foto.')}return}
   if(act==='alertasbar'){const t={...(S.cfg.tema||{})};t.alertasBar=t.alertasBar===false;return guardaTema(t)}
   if(act==='ojo'){const k=b.dataset.s,o=S.oculto.includes(k)?S.oculto.filter(x=>x!==k):[...S.oculto,k];S.oculto=o;render();
     try{await S.db.doc('config/layout').set({order:S.order,menu:S.menu||MENU_DEF,oculto:S.oculto})}catch(err){toast('No se pudo guardar el menú lateral.')}return}

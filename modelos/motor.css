@@ -59,14 +59,22 @@ h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0}
 
 /* banner / carrusel de bienvenida */
 .hero{position:relative;height:clamp(260px,42vw,500px);overflow:hidden;background:var(--pd)}
-.hero .sl{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.2s ease}
-.hero .sl.on{opacity:1}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.05) 70%)}
-.hero .txt{position:absolute;z-index:2;left:0;right:0;bottom:18%;color:#fff}
+.hero.alto{height:clamp(280px,46vw,540px)}
+.hero .sl{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease;overflow:hidden}
+.hero .sl.on{opacity:1;z-index:1}
+.hero .bgi{position:absolute;inset:-2%;background-size:cover;background-position:center;transform:scale(1);transition:transform 8s linear}
+.hero .sl.on .bgi{transform:scale(1.1)}
+.hero .sl::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.05) 72%)}
+.hero .txt{position:absolute;z-index:2;left:0;right:0;bottom:18%;color:#fff;transform:translateY(18px);opacity:0;transition:transform .9s ease .4s,opacity .9s ease .4s}
+.hero .sl.on .txt{transform:none;opacity:1}
+.hero .txt .btn{margin-top:14px}
+.hero .hnav{position:absolute;z-index:3;top:45%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#14181f;font-size:1.7rem;line-height:1;cursor:pointer}
+.hero .hnav.pr{left:14px}.hero .hnav.nx{right:14px}.hero .hnav:hover{background:#fff}
+@media (max-width:640px){.hero .hnav{display:none}}
 .hero h1{font-size:clamp(1.7rem,4.4vw,3.3rem);font-weight:800;text-shadow:0 2px 14px rgba(0,0,0,.35)}
 .hero h1 span{color:#fff;background:var(--p);padding:0 .25em}
 .hero p{margin:12px 0 0;font-size:clamp(.95rem,1.6vw,1.15rem);max-width:560px;text-shadow:0 1px 8px rgba(0,0,0,.4)}
-.hero .dots{position:absolute;z-index:3;bottom:16px;left:0;right:0;display:flex;gap:8px;justify-content:center}
+.hero .dots{position:absolute;z-index:3;bottom:76px;left:0;right:0;display:flex;gap:8px;justify-content:center}
 .hero .dots button{width:11px;height:11px;border-radius:50%;border:2px solid #fff;background:transparent;padding:0;cursor:pointer}
 .hero .dots button.on{background:#fff}
 
@@ -238,4 +246,5 @@ h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0}
 /* aviso de modelo */
 .modelo{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;background:#14181f;color:#fff;font:700 .78rem var(--head);padding:8px 14px;border-radius:99px;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .modelo:hover{background:var(--p)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}.hero .sl{transition:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.hero .sl.on .bgi{transform:none}}
+@media (max-width:640px){.hero .dots{bottom:44px}}
