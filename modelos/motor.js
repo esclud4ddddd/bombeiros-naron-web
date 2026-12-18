@@ -114,7 +114,7 @@ function cabecera(){const r=lista('redes');
    <div class="w"><div class="leg"><span>© ${new Date().getFullYear()} Bombeiros Narón · Concello de Narón</span><a href="https://naron.gal" target="_blank" rel="noopener">naron.gal</a>${r.filter(x=>href(x.url)).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.red)}</a>`).join('')}</div></div>`;
   if($('#modelo'))$('#modelo').textContent='Modelo: '+M.nombre+' · ver otros';
   {const g=nivelAl()||0,BT={0:'ALERTAS METEOROLÓGICAS · 112 GALICIA',1:'ALERTAS AMARILLAS ACTIVAS',2:'ALERTAS NARANJAS ACTIVAS',3:'ALERTAS ROJAS ACTIVAS'};
-   $('#barras').innerHTML=`<div class="w"><a class="bar112 n${g}${g?' activa':''}" href="#alertas">${g?'<b class="faro" aria-hidden="true"></b>':''}${ic('alertas')}<span>${BT[g]}</span><i>▸</i></a></div>`}
+   $('#barras').innerHTML=`<div class="w"><a class="bar112 n${g}${g?' activa':''}" href="https://www.axega112.gal/gl" target="_blank" rel="noopener">${g?'<b class="faro" aria-hidden="true"></b>':''}${ic('alertas')}<span>${BT[g]}</span><i>▸</i></a></div>`}
 }
 
 /* --------- portada según el modelo --------- */
@@ -122,9 +122,9 @@ function cabecera(){const r=lista('redes');
 function heroFotos(){const el=lista('portadas').filter(x=>imgs(x)[0]).map(x=>{const f=imgs(x)[0];return {u:blob(f),pos:pp(f),t:x.titulo,x:x.texto,url:x.url,pid:x.id,fid:f.id}});if(el.length)return el;
   const fs=[];for(const n of noticias()){const f=imgs(n)[0];if(f&&!fs.some(o=>o.u===blob(f)))fs.push({u:blob(f),pos:pp(f)});if(fs.length>=3)break}
   for(const k of ['servicio','vehiculos','prevencion','alertas','plantilla']){const u=fotoSec(k);if(u&&!fs.some(o=>o.u===u))fs.push({u,pos:'50% 50%'})}return fs.slice(0,6)}
-const ACC={avisos:['avisos','Tablón de anuncios'],alertas:['alertas','Alertas 112'],convocatorias:['convocatorias','Convocatorias'],prevencion:['prevencion','Prevención'],
+const ACC={avisos:['avisos','Tablón de anuncios'],alertas:['alertas','Alertas 112','https://www.axega112.gal/gl'],convocatorias:['convocatorias','Convocatorias'],prevencion:['prevencion','Prevención'],
  memorias:['memorias','Memorias de actividades'],personal:['personal','Acceso personal','/personal'],contacto:['contacto','Contacta con nosotros'],mapas:['mapas','Mapas'],formacion:['formacion','Formación'],vehiculos:['vehiculos','Vehículos']};
-const accHtml=(ks,tres)=>`<section class="acc${tres?' tres':''}"><div class="w"><div class="g">${ks.map(k=>{const a=ACC[k];return `<a href="${a[2]||'#'+k}">${ic(a[0])}${esc(a[1])}</a>`}).join('')}</div></div></section>`;
+const accHtml=(ks,tres)=>`<section class="acc${tres?' tres':''}"><div class="w"><div class="g">${ks.map(k=>{const a=ACC[k];return `<a href="${a[2]||'#'+k}"${/^https/.test(a[2]||'')?' target="_blank" rel="noopener"':''}>${ic(a[0])}${esc(a[1])}</a>`}).join('')}</div></div></section>`;
 const tt=(a,b,h)=>`<div class="tt"><small>${esc(a)} <i>| ${esc(b)}</i></small><h2>${esc(h)}</h2></div>`;
 function portada(){const fs=heroFotos(),L=M.id,nl=noticias();
   const T0=L==='igualdade'?'Bombeiros en <span>NARÓN</span>':'Benvid@ a <span>BOMBEIROS NARÓN</span>',X0=L==='biblioteca'?'Servicio de Prevención, Extinción de Incendios y Salvamento. Emergencias: 112 · 080.':'Prevención, extinción de incendios y salvamento en el Concello de Narón, las 24 horas.';
@@ -156,7 +156,7 @@ function portada(){const fs=heroFotos(),L=M.id,nl=noticias();
 function axenda(){const av=lista('avisosweb'),cv=lista('convocatorias');const ev=[...av.map(a=>({...a,k:'avisos'})),...cv.map(c=>({...c,k:'convocatorias'}))].sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||''))).slice(0,4);
   return `<div class="box"><h3>${ic('avisos')}Tablón · En tu ciudad</h3>${ev.map(e=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(e.fecha||'');return `<a class="ev" href="#${e.k}"><span class="dt">${m?+m[3]:'·'}<small>${m?MESES[+m[2]-1]:''}</small></span><span><b>${esc(e.titulo)}</b><em>${esc(e.nivel||'Convocatoria')}</em></span></a>`}).join('')||vacio('No hay avisos.')}<a class="mas" href="#avisos">Ver el tablón ›</a></div>`}
 function alertaHtml(){const n=nivelAl(),T=['Sin avisos activos','Alerta amarilla','Alerta naranja','Alerta roja'];
-  return `<a class="al n${n||0}" href="#alertas">${ic('alertas')}<span><b>${n==null?'Consultando el 112...':T[n]}</b><span>${n?'Hay avisos meteorológicos activos en Galicia':'Avisos meteorológicos · 112 Galicia'}</span></span></a>`}
+  return `<a class="al n${n||0}" href="https://www.axega112.gal/gl" target="_blank" rel="noopener">${ic('alertas')}<span><b>${n==null?'Consultando el 112...':T[n]}</b><span>${n?'Hay avisos meteorológicos activos en Galicia':'Avisos meteorológicos · 112 Galicia'}</span></span></a>`}
 const tiempoBox=()=>`<div class="box"><h3>${ic('tiempo')}Tiempo en Narón</h3>${alertaHtml()}<div style="margin-top:10px">${lista('mapastiempo').filter(x=>href(x.url)).map(x=>`<a class="lk" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nombre)} <small style="color:var(--muted);font-weight:400">· ${esc(x.detalle)}</small></a>`).join('')}</div></div>`;
 const ademas=()=>`<div class="box"><h3>${ic('enlaces')}Y además…</h3>${[...lista('directo'),...lista('enlaces')].filter(x=>href(x.url)).map(x=>`<a class="lk" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nombre)}</a>`).join('')}<a class="lk" href="/personal">Acceso personal</a></div>`;
 function banners(){const m=lista('memorias')[0],md=m&&docs(m)[0];
