@@ -122,6 +122,7 @@ function portada(){const fs=heroFotos(),L=M.id,nl=noticias();
     h+=`<section class="blq"><div class="w">${tt('Noticias','Bombeiros Narón','Narón al día')}<div class="news">${nl.slice(0,6).map((n,i)=>nwHtml(n,i===0)).join('')||vacio('Aún no hay noticias.')}</div><a class="mas" href="#noticias">Descubre más ›</a></div></section>`;
     h+=`<section class="blq gris"><div class="w">${tt('Servicios y recursos','Bombeiros Narón','Todo el servicio')}<div class="bans">${['servicio','plantilla','vehiculos','avisos','alertas','convocatorias','memorias','ciudadania','contacto'].map(k=>`<a class="ban" href="#${k}">${ic(k)}<span>${esc(PG[k])}</span></a>`).join('')}</div></div></section>`;
   }
+  h+=window.MapaInt?MapaInt.html():'';
   return h}
 function axenda(){const av=lista('avisosweb'),cv=lista('convocatorias');const ev=[...av.map(a=>({...a,k:'avisos'})),...cv.map(c=>({...c,k:'convocatorias'}))].sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||''))).slice(0,4);
   return `<div class="box"><h3>${ic('avisos')}Tablón · En tu ciudad</h3>${ev.map(e=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(e.fecha||'');return `<a class="ev" href="#${e.k}"><span class="dt">${m?+m[3]:'·'}<small>${m?MESES[+m[2]-1]:''}</small></span><span><b>${esc(e.titulo)}</b><em>${esc(e.nivel||'Convocatoria')}</em></span></a>`}).join('')||vacio('No hay avisos.')}<a class="mas" href="#avisos">Ver el tablón ›</a></div>`}
@@ -167,12 +168,13 @@ const INTRO={servicio:'Quiénes somos, qué hacemos y cómo trabajamos.',plantil
  mapas:'Mapas del Concello, incidencias del 112 y riesgo de incendio.',convocatorias:'Procesos de selección y empleo del servicio.',formacion:'Cursos, prácticas y maniobras del personal.',memorias:'Memorias anuales de actividad.',historia:'Los hitos del servicio desde su creación.'};
 function pagina(k){const g=grupo(k),f=fotoSec(k);
   return `<section class="pcab"${f?` style="background-image:url('${esc(f)}')"`:''}><div class="w"><div class="miga"><a href="#inicio">Inicio</a> › ${esc(g?g[0]:'')} › ${esc(PG[k])}</div><h1>${esc(PG[k])}</h1></div></section>
-   <div class="w pag"><aside class="lat"><b>${esc(g?g[0]:'')}</b>${(g?g[1]:[]).map(x=>`<a href="#${x}" class="${x===k?'on':''}">${esc(PG[x])}</a>`).join('')}</aside><div>${INTRO[k]?`<p class="intro">${esc(INTRO[k])}</p>`:''}${R[k]()}</div></div>`}
+   <div class="w pag"><aside class="lat"><b>${esc(g?g[0]:'')}</b>${(g?g[1]:[]).map(x=>`<a href="#${x}" class="${x===k?'on':''}">${esc(PG[x])}</a>`).join('')}</aside><div>${INTRO[k]?`<p class="intro">${esc(INTRO[k])}</p>`:''}${R[k]()}</div></div>${k==='intervenciones'&&window.MapaInt?MapaInt.html():''}`}
 
 /* --------- render, rutas y visor --------- */
 let slI=0,slT=null;
 function pinta(){slI=0;cabecera();const k=(location.hash||'#inicio').slice(1);const pg=R[k]?k:'inicio';
   $('#main').innerHTML=pg==='inicio'?portada():pagina(pg);
+  if(window.MapaInt)MapaInt.init();
   document.querySelectorAll('.nav>div[data-g]').forEach(d=>d.classList.toggle('on',!!(grupo(pg)&&grupo(pg)[0]===d.dataset.g)));
   document.title=(pg==='inicio'?'':PG[pg]+' · ')+'Bombeiros Narón';
   clearInterval(slT);const sl=document.querySelectorAll('#hero .sl');if(sl.length>1)slT=setInterval(()=>verSl(slI+1),6500)}
