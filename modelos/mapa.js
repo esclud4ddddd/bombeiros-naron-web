@@ -45,24 +45,25 @@ const CSS=`.mi{--m-bg:#0e1714;--m-water:#10262c;--m-zone:#17221e;--m-line:#2a383
 .mi .mscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 @media (max-width:640px){.mi .map{width:720px;max-width:none}}
 @media (max-width:860px){.mi .mpanel{position:static;width:auto;margin:12px 0 0}.mi .tsel{width:100%}.mi .tsel select{flex:1;min-width:0}}`;
-let VE=[],tipo='inc';
+let VE=[],tipo='inc',R0=document,BASE='/';
+const gid=i=>R0.getElementById(i);
 function html(){return `<section class="mi" aria-label="Mapa de intervenciones 2025"><div class="w"><div class="mibar"><div class="tt"><small>Dónde actuamos <i>| 2025</i></small><h2>Mapa de intervenciones</h2></div><label class="tsel"><span>Tipología</span><select id="tipSel" aria-label="Tipología de intervención"></select></label></div>
   <div class="mbox">${SVG.replace('<svg class="map"','<div class="mscroll"><svg class="map"').replace('</svg>','</svg></div>')}</div><div class="mfoot">Plano esquemático, no a escala. Datos de la memoria 2025 del servicio. Los vehículos salen del parque de Río do Pozo.</div></div></section>`}
-function pinta(){const sel=document.getElementById('tipSel');if(!sel)return;
-  if(!sel.options.length){sel.innerHTML=TIPOS25.map(t=>`<option value="${t.k}">${esc(t.n)} (${nf(t.t)})</option>`).join('');sel.onchange=()=>{tipo=sel.value;pinta()}}
+function pinta(){const sel=gid('tipSel');if(!sel)return;
+  if(!sel.options.length){sel.innerHTML=TIPOS25.map(t=>`<option value="${t.k}">${esc(t.n)} (${nf(t.t)})</option>`).join('');sel.onchange=()=>{tipo=sel.value;pinta();if(window.MotorTraduce)MotorTraduce(sel.closest('.mi'))}}
   const T=TIPOS25.find(t=>t.k===tipo)||TIPOS25[1];sel.value=T.k;
   const z=T.zonas||{};
-  document.getElementById('zonas').innerHTML=ZONAS.map(([n,x,y])=>{const v=z[n];if(!T.zonas)return '';const r=v?7+Math.sqrt(v)*4.6:3.5;
+  gid('zonas').innerHTML=ZONAS.map(([n,x,y])=>{const v=z[n];if(!T.zonas)return '';const r=v?7+Math.sqrt(v)*4.6:3.5;
     return `<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="${T.c}" fill-opacity="${v?.24:.35}" stroke="${T.c}" stroke-width="${v?1.6:1}" class="zc"/>${v?`<circle cx="${x}" cy="${y}" r="${(r*0.32).toFixed(1)}" fill="${T.c}"/>`:''}<text x="${x}" y="${y-r-6}" font-size="14" font-weight="${v?700:400}" text-anchor="middle" class="${v?'':'dim'}">${esc(n)}${v?' · '+v:''}</text>`}).join('');
-  document.getElementById('vias').innerHTML=T.vias?Object.entries(T.vias).map(([v,n])=>`<use href="#${VIA_RD[v]}" fill="none" stroke="${T.c}" stroke-opacity=".85" stroke-width="${(3+n*1.3).toFixed(1)}" stroke-linecap="round" class="vgl"/><text dy="22" font-size="14" font-weight="700" style="fill:${T.c}"><textPath href="#${VIA_RD[v]}" startOffset="${v==='AC-862'?'62%':v==='AG-64'?'60%':'40%'}">${esc(v)} · ${n}</textPath></text>`).join(''):'';
+  gid('vias').innerHTML=T.vias?Object.entries(T.vias).map(([v,n])=>`<use href="#${VIA_RD[v]}" fill="none" stroke="${T.c}" stroke-opacity=".85" stroke-width="${(3+n*1.3).toFixed(1)}" stroke-linecap="round" class="vgl"/><text dy="22" font-size="14" font-weight="700" style="fill:${T.c}"><textPath href="#${VIA_RD[v]}" startOffset="${v==='AC-862'?'62%':v==='AG-64'?'60%':'40%'}">${esc(v)} · ${n}</textPath></text>`).join(''):'';
   const d=T.b?Math.round((T.t-T.b)/T.b*100):null,smax=Math.max(...T.sub.map(x=>x[1]));
-  document.getElementById('mapnote').innerHTML=`<span class="mpk" style="--tc:${T.c}">${esc(T.n)}</span><b class="mpn">${nf(T.t)}</b><span class="mpd">${d==null?'nuevo en 2025':(d>=0?'▲ ':'▼ ')+Math.abs(d)+'% respecto a 2024 ('+nf(T.b)+')'}</span>
+  gid('mapnote').innerHTML=`<span class="mpk" style="--tc:${T.c}">${esc(T.n)}</span><b class="mpn">${nf(T.t)}</b><span class="mpd">${d==null?'nuevo en 2025':(d>=0?'▲ ':'▼ ')+Math.abs(d)+'% respecto a 2024 ('+nf(T.b)+')'}</span>
    <div class="mpsub">${T.sub.map(([n,v])=>`<div class="mpr"><span>${esc(n)}</span><i style="--w:${(v/smax*100).toFixed(0)}%;--tc:${T.c}"></i><b>${v}</b></div>`).join('')}</div>
    <small class="mpnota">${T.zonas?esc(T.zlab)+' en el plano. ':''}${T.vias?'Accidentes por carretera en el plano. '+esc(T.otras||''):''}${T.fuera?esc(T.fuera):''}${!T.zonas&&!T.vias?esc(T.nota||'La memoria no reparte esta tipología por zonas: aquí tienes su desglose.'):''}</small>
    ${T.heat?`<button type="button" class="btn" data-gal="${T.heat}" data-i="0">Ver mapa de calor de la memoria</button>`:''}`;
-  document.getElementById('map').setAttribute('aria-label','Plano esquemático de Narón: '+T.n+' en 2025')}
-function vehiculos(){const R=document.getElementById('rutas');if(!R)return;R.innerHTML='';
-  VE=[['/top-bnl5.png','BNL 5',.39,'M215 232C235 215 255 195 270 170S310 100 345 60',12000],['/top-aea4.png','AEA 4',.37,'M215 232C200 270 190 310 200 344C260 348 360 356 445 360',16000],['/top-aea2.png','AEA 2',.24,'M215 232C260 250 340 246 420 244S640 222 820 190',21000]].map(([img,nom,ar,d,dur],k)=>{
+  gid('map').setAttribute('aria-label','Plano esquemático de Narón: '+T.n+' en 2025')}
+function vehiculos(){const R=gid('rutas');if(!R)return;R.innerHTML='';
+  VE=[[BASE+'top-bnl5.png','BNL 5',.39,'M215 232C235 215 255 195 270 170S310 100 345 60',12000],[BASE+'top-aea4.png','AEA 4',.37,'M215 232C200 270 190 310 200 344C260 348 360 356 445 360',16000],[BASE+'top-aea2.png','AEA 2',.24,'M215 232C260 250 340 246 420 244S640 222 820 190',21000]].map(([img,nom,ar,d,dur],k)=>{
     const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('fill','none');R.appendChild(p);
     const g=document.createElementNS(NS,'g'),L=54,H=L*ar;
     g.innerHTML=`<circle class="halo" cx="${L*.3}" cy="0" r="22" fill="url(#glow)"/><image href="${img}" x="${-L/2}" y="${-H/2}" width="${L}" height="${H}"/><circle class="rot" cx="${L*.3}" cy="${-H*.2}" r="3.4"/><circle class="rot b" cx="${L*.3}" cy="${H*.2}" r="3.4"/>`;
@@ -74,5 +75,7 @@ function mover(t){VE.forEach(v=>{if(!v.g.isConnected)return;const u=((t+v.off)%v
   v.g.setAttribute('transform',`translate(${a.x.toFixed(1)} ${a.y.toFixed(1)}) rotate(${(Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI+(back?180:0)).toFixed(1)})`)})}
 (function loop(t){if(VE.length)mover(t||0);requestAnimationFrame(loop)})(0);
 const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
-window.MapaInt={html,init(){if(!document.getElementById('map'))return;pinta();vehiculos();mover(performance.now())}};
+window.MapaInt={html,css:CSS,init(r,base){R0=r||document;if(base!=null)BASE=base;if(!gid('map'))return;
+  if(R0!==document&&!R0.querySelector('style[data-mi]')){const s2=document.createElement('style');s2.setAttribute('data-mi','');s2.textContent=CSS;R0.prepend(s2)}
+  const sel=gid('tipSel');if(sel)sel.innerHTML='';pinta();vehiculos();mover(performance.now())}};
 })();

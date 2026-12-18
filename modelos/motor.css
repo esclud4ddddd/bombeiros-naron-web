@@ -1,15 +1,17 @@
 /* Modelos de formato de Bombeiros Narón con la plantilla de las webs del Concello de Narón
    (naron.gal, biblioteca.naron.gal, igualdade.naron.gal): barra superior, logo, menú con desplegables,
    banner de bienvenida, accesos con icono, «NOTICIAS | …», bloques de interés y pie oscuro. */
-:root{
+:root,:host{
   --p:#0a5aa5; --pd:#06386b; --pl:#e8f0f9; --rojo:#d3271c; --tx:var(--p); --tx2:inherit;
   --bg:#ffffff; --soft:#f3f5f8; --ink:#1d2733; --muted:#5d6b7a; --line:#e0e5eb; --card:#ffffff;
   --head:"Montserrat",system-ui,sans-serif; --body:"Open Sans",system-ui,sans-serif;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11161c;--soft:#182029;--ink:#e9eef4;--muted:#9eabb9;--line:#2a3440;--card:#1a222c;--pl:color-mix(in srgb,var(--p) 22%,#11161c);color-scheme:dark}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]),:host{--bg:#11161c;--soft:#182029;--ink:#e9eef4;--muted:#9eabb9;--line:#2a3440;--card:#1a222c;--pl:color-mix(in srgb,var(--p) 22%,#11161c);color-scheme:dark}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.mroot{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);text-align:left}
+:host{display:block}
 img{max-width:100%}
 a{color:inherit}
 [hidden]{display:none!important}

@@ -3,13 +3,32 @@
 (function(){
 const M=window.MODELO||{id:'concello',nombre:'Concello',color:'azul'};
 const PAL={azul:['#0a5aa5','#06386b','#e8f0f9'],rojo:['#c8161d','#7a0d11','#fbeaea'],verde:['#0f7f74','#07504a','#e4f3f1'],violeta:['#6a2c91','#3f1a57','#f1e9f6'],naranja:['#d1580b','#7c3305','#fdf0e6'],gris:['#37495c','#1b2733','#eaeef2']};
+const RAIZ=M.raiz||document,HOST=M.host||document.documentElement,INTERNO=M.router==='interno',CAPA=()=>RAIZ===document?document.body:RAIZ;
+const ESCUDO=M.escudo||'/escudo.png';
+let LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q==='gl'||q==='es')return q;return localStorage.getItem('bn_lang')==='gl'?'gl':'es'}catch(e){return 'es'}})();
+let RUTA=M.ruta||'inicio';
+const ruta=()=>INTERNO?RUTA:((location.hash||'#inicio').slice(1));
+function ir(k){if(INTERNO){RUTA=k;anio='';pinta();(M.alIr||(()=>scrollTo(0,0)))()}else location.hash=k}
+/* traducción al gallego de los textos fijos (el contenido se queda como se escribió) */
+function trTxt(t){const D2=window.GL_DIC||{};const s=t.trim();if(!s)return t;let r=D2[s];
+  if(r==null)for(const [re,rep] of (window.GL_REG||[]))if(re.test(s)){r=s.replace(re,rep);break}
+  if(r==null){const m=/^(.+?) ?([▾›↗])$/.exec(s);if(m&&D2[m[1]])r=D2[m[1]]+' '+m[2]}
+  if(r==null){const m=/^(.+) \((\d[\d.]*)\)$/.exec(s);if(m&&D2[m[1]])r=D2[m[1]]+' ('+m[2]+')'}
+  if(r==null&&/[›·|] /.test(s)){const p=s.split(/(\s*[›·|]\s+)/);if(p.some(x=>D2[x.trim()]))r=p.map(x=>D2[x.trim()]||x).join('')}
+  if(r==null&&/en el plano\. ?$/.test(s))r=s.replace(/ por zona en el plano\. ?$/,' por zona no plano. ').replace('Accidentes por carretera en el plano.','Accidentes por estrada no plano.');
+  return r==null?t:t.replace(s,r)}
+function traduce(el){if(LANG!=='gl'||!el)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;const L=[];while(n=w.nextNode())L.push(n);
+  for(const x of L){if(x.parentElement&&/^(SCRIPT|STYLE)$/.test(x.parentElement.tagName))continue;const v=trTxt(x.nodeValue);if(v!==x.nodeValue)x.nodeValue=v}
+  el.querySelectorAll('[placeholder],[aria-label],[title]').forEach(e=>['placeholder','aria-label','title'].forEach(a=>{const v=e.getAttribute(a);if(v){const t=trTxt(v);if(t!==v)e.setAttribute(a,t)}}))}
+window.MotorTraduce=traduce;
 const qs=new URLSearchParams(location.search),col=PAL[qs.get('color')]?qs.get('color'):M.color,P=PAL[col]||PAL.azul;
-if(M.letras){const L=PAL[M.letras]?PAL[M.letras][0]:M.letras;document.documentElement.style.setProperty('--tx',L);document.documentElement.style.setProperty('--tx2',L)}
-if(M.grande)document.documentElement.classList.add('grande');
-document.documentElement.style.setProperty('--p',P[0]);document.documentElement.style.setProperty('--pd',P[1]);document.documentElement.style.setProperty('--pl',P[2]);
-const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(M.letras){const L=PAL[M.letras]?PAL[M.letras][0]:M.letras;HOST.style.setProperty('--tx',L);HOST.style.setProperty('--tx2',L)}
+if(M.grande)HOST.classList.add('grande');
+HOST.style.setProperty('--p',P[0]);HOST.style.setProperty('--pd',P[1]);HOST.style.setProperty('--pl',P[2]);
+const $=s=>RAIZ.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const href=u=>/^https:\/\//i.test(u||'')?u:'';
-const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MES_ES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],MES_GL=['xan','feb','mar','abr','mai','xuñ','xul','ago','set','out','nov','dec'];
+let MESES=LANG==='gl'?MES_GL:MES_ES;
 const fecha=f=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(f||'');return m?`${+m[3]} ${MESES[+m[2]-1]} ${m[1]}`:''};
 const IC={
  avisos:'<path d="M3 10v4h3l7 4V6l-7 4zM16 9a4 4 0 0 1 0 6M6 14l1 5h3l-1-4"/>',
@@ -55,7 +74,11 @@ const pp=f=>/^\d{1,3}% \d{1,3}%$/.test((f&&f.pos)||'')?f.pos:'50% 50%';
 const fotoSec=k=>{const s=lista('secciones').find(x=>x.id===(SECFOTO[k]||k));const f=s&&imgs(s)[0];return f?blob(f):''};
 const clave=t=>String(t||'').toLowerCase().replace(/[^a-z0-9áéíóúñ]/g,'').slice(0,60);
 
+let ULT='';
+function cargaLocal(){const d=window.__MOTOR__.datos(),al=window.__MOTOR__.alertas?window.__MOTOR__.alertas():null,k2=JSON.stringify([d,al]);if(k2===ULT)return false;ULT=k2;
+  for(const k in D)delete D[k];Object.assign(D,d);if(al)S.al=al;return true}
 async function carga(){
+  if(window.__MOTOR__&&window.__MOTOR__.datos){cargaLocal();pinta();window.__MOTOR__.refrescar=()=>{if(!cargaLocal())return;const y=scrollY;pinta(true);scrollTo(0,y)};return}
   try{const d=await (await fetch('/datos.json',{cache:'no-cache'})).json();
     for(const k in d)D[k]=(d[k]||[]).map(x=>({id:x.id,...x.data})).sort((a,b)=>(+a.orden||0)-(+b.orden||0))}catch(e){}
   pinta();
@@ -77,17 +100,18 @@ function nivelAl(){const j=S.al;if(!j)return null;const l=(j.alertas||[]).map(a=
 
 /* --------- cabecera y pie --------- */
 function cabecera(){const r=lista('redes');
-  $('#top').innerHTML=`<div class="w"><a href="#contacto">Contacto</a><span class="sp"></span><a class="em" href="tel:112">Emergencias 112 · 080</a><button type="button" id="bBus">${ic('buscar')}Buscar</button><span class="soc">${r.filter(x=>href(x.url)).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="${esc(x.red)}"><svg viewBox="0 0 24 24">${SOC[x.red]||''}</svg></a>`).join('')}</span><a href="/personal">Acceso personal</a></div>`;
-  $('#cab').innerHTML=`<div class="w"><a class="logo" href="#inicio"><img src="/escudo.png" alt="Escudo de Bombeiros Narón"><span><b>BOMBEIROS NARÓN</b><small>Concello de Narón · SPEIS</small></span></a>
+  $('#top').innerHTML=`<div class="w"><a href="#contacto">Contacto</a><span class="sp"></span><button type="button" id="bLang" lang="${LANG==='gl'?'es':'gl'}">${LANG==='gl'?'Castellano':'Galego'}</button><a class="em" href="tel:112">Emergencias 112 · 080</a><button type="button" id="bBus">${ic('buscar')}Buscar</button><span class="soc">${r.filter(x=>href(x.url)).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="${esc(x.red)}"><svg viewBox="0 0 24 24">${SOC[x.red]||''}</svg></a>`).join('')}</span><a href="/personal">Acceso personal</a></div>`;
+  $('#cab').innerHTML=`<div class="w"><a class="logo" href="#inicio"><img src="${ESCUDO}" alt="Escudo de Bombeiros Narón"><span><b>BOMBEIROS NARÓN</b><small>Concello de Narón · SPEIS</small></span></a>
    <button class="burger" type="button" id="burger" aria-expanded="false">☰ Menú</button>
    <nav class="nav" id="nav" aria-label="Menú principal"><div><a href="#inicio">Inicio</a></div>${MENU.map(([t,ks])=>`<div data-g="${esc(t)}"><button type="button">${esc(t)} ▾</button><div class="sub">${ks.map(k=>`<a href="#${k}">${esc(PG[k])}</a>`).join('')}</div></div>`).join('')}</nav></div>`;
   $('#burger').onclick=()=>{const o=$('#nav').classList.toggle('open');$('#burger').setAttribute('aria-expanded',o)};
   $('#bBus').onclick=buscador;
-  $('#pie').innerHTML=`<div class="w"><div class="g"><div><img src="/escudo.png" alt=""><p>Servicio de Prevención, Extinción de Incendios y Salvamento del Concello de Narón. Al servicio de la ciudadanía las 24 horas del día, los 365 días del año.</p></div>
+  $('#bLang').onclick=()=>{LANG=LANG==='gl'?'es':'gl';MESES=LANG==='gl'?MES_GL:MES_ES;try{localStorage.setItem('bn_lang',LANG)}catch(e){}HOST.setAttribute('lang',LANG);pinta()};
+  $('#pie').innerHTML=`<div class="w"><div class="g"><div><img src="${ESCUDO}" alt=""><p>Servicio de Prevención, Extinción de Incendios y Salvamento del Concello de Narón. Al servicio de la ciudadanía las 24 horas del día, los 365 días del año.</p></div>
    <div><h4>Contacto</h4><p>Parque de Bombeiros<br>Avda. Bernardo Romero, Polígono Río do Pozo<br>15578 Narón (A Coruña)</p><a href="tel:981390000">Parque: 981 390 000</a><a href="tel:112">Emergencias: 112 · 080</a></div>
-   <div><h4>Directo a</h4>${lista('directo').filter(x=>href(x.url)).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nombre)}</a>`).join('')}<a href="/">Web actual de Bombeiros Narón</a><a href="/modelos/">Otros modelos de formato</a></div></div></div>
+   <div><h4>Directo a</h4>${lista('directo').filter(x=>href(x.url)).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nombre)}</a>`).join('')}${M.definitiva?'':'<a href="/">Web actual de Bombeiros Narón</a><a href="/modelos/">Otros modelos de formato</a>'}</div></div></div>
    <div class="w"><div class="leg"><span>© ${new Date().getFullYear()} Bombeiros Narón · Concello de Narón</span><a href="https://naron.gal" target="_blank" rel="noopener">naron.gal</a>${r.filter(x=>href(x.url)).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.red)}</a>`).join('')}</div></div>`;
-  $('#modelo').textContent='Modelo: '+M.nombre+' · ver otros';
+  if($('#modelo'))$('#modelo').textContent='Modelo: '+M.nombre+' · ver otros';
   {const g=nivelAl()||0,BT={0:'ALERTAS METEOROLÓGICAS · 112 GALICIA',1:'ALERTAS AMARILLAS ACTIVAS',2:'ALERTAS NARANJAS ACTIVAS',3:'ALERTAS ROJAS ACTIVAS'};
    $('#barras').innerHTML=`<div class="w"><a class="bar112 n${g}${g?' activa':''}" href="#alertas">${g?'<b class="faro" aria-hidden="true"></b>':''}${ic('alertas')}<span>${BT[g]}</span><i>▸</i></a></div>`}
 }
@@ -174,15 +198,17 @@ function pagina(k){const g=grupo(k),f=fotoSec(k);
 
 /* --------- render, rutas y visor --------- */
 let slI=0,slT=null;
-function pinta(){slI=0;cabecera();const k=(location.hash||'#inicio').slice(1);const pg=R[k]?k:'inicio';
+function pinta(){slI=0;cabecera();const k=ruta();const pg=R[k]?k:'inicio';
   $('#main').innerHTML=pg==='inicio'?portada():pagina(pg);
-  if(window.MapaInt)MapaInt.init();
-  document.querySelectorAll('.nav>div[data-g]').forEach(d=>d.classList.toggle('on',!!(grupo(pg)&&grupo(pg)[0]===d.dataset.g)));
-  document.title=(pg==='inicio'?'':PG[pg]+' · ')+'Bombeiros Narón';
-  clearInterval(slT);const sl=document.querySelectorAll('#hero .sl');if(sl.length>1)slT=setInterval(()=>verSl(slI+1),6500)}
-function verSl(i){const sl=document.querySelectorAll('#hero .sl'),d=document.querySelectorAll('#hero .dots button');if(!sl.length)return;slI=(i+sl.length)%sl.length;sl.forEach((s,j)=>s.classList.toggle('on',j===slI));d.forEach((b,j)=>b.classList.toggle('on',j===slI))}
-addEventListener('hashchange',()=>{anio='';$('#nav')&&$('#nav').classList.remove('open');pinta();scrollTo(0,0)});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-sl],[data-gal],[data-y],.nav>div>button');if(!t)return;
+  if(window.MapaInt)MapaInt.init(RAIZ===document?document:RAIZ,M.base!=null?M.base:'/');
+  RAIZ.querySelectorAll('.nav>div[data-g]').forEach(d=>d.classList.toggle('on',!!(grupo(pg)&&grupo(pg)[0]===d.dataset.g)));
+  if(!INTERNO)document.title=(pg==='inicio'?'':PG[pg]+' · ')+'Bombeiros Narón';
+  traduce(RAIZ===document?document.body:RAIZ);if(M.trasPintar)M.trasPintar(pg);
+  clearInterval(slT);const sl=RAIZ.querySelectorAll('#hero .sl');if(sl.length>1)slT=setInterval(()=>verSl(slI+1),6500)}
+function verSl(i){const sl=RAIZ.querySelectorAll('#hero .sl'),d=RAIZ.querySelectorAll('#hero .dots button');if(!sl.length)return;slI=(i+sl.length)%sl.length;sl.forEach((s,j)=>s.classList.toggle('on',j===slI));d.forEach((b,j)=>b.classList.toggle('on',j===slI))}
+if(!INTERNO)addEventListener('hashchange',()=>{anio='';$('#nav')&&$('#nav').classList.remove('open');pinta();scrollTo(0,0)});
+RAIZ.addEventListener('click',e=>{
+  if(INTERNO){const a=e.target.closest('a[href]');if(a){const h=a.getAttribute('href');if(/^#[a-z]*$/.test(h)){e.preventDefault();$('#nav')&&$('#nav').classList.remove('open');return ir(h.slice(1)||'inicio')}if(h==='/personal'&&M.onPersonal){e.preventDefault();return M.onPersonal()}}}const t=e.target.closest('[data-sl],[data-gal],[data-y],.nav>div>button');if(!t)return;
   if(t.dataset.sl!=null){const v=t.dataset.sl;clearInterval(slT);slT=setInterval(()=>verSl(slI+1),6500);return verSl(/^[+-]/.test(v)?slI+ +v:+v)}
   if(t.dataset.y!=null){anio=t.dataset.y;return pinta()}
   if(t.dataset.gal)return visor(t.dataset.gal.split(','),+t.dataset.i);
@@ -192,7 +218,7 @@ function visor(ids,i){const v=document.createElement('div');v.className='vis';v.
   const go=d=>{i=(i+d+ids.length)%ids.length;ver()},fin=()=>{v.remove();removeEventListener('keydown',kb)},kb=e=>{if(e.key==='Escape')fin();if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)};
   v.onclick=e=>{if(e.target.closest('.x')||e.target===v)fin();else if(e.target.closest('.pr'))go(-1);else if(e.target.closest('.nx'))go(1)};
   let x0=null;v.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});v.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)go(dx<0?1:-1);x0=null});
-  addEventListener('keydown',kb);ver();document.body.appendChild(v)}
+  addEventListener('keydown',kb);ver();CAPA().appendChild(v)}
 function buscador(){const b=document.createElement('div');b.className='bus';b.innerHTML=`<div><input type="search" placeholder="Buscar noticias, avisos, formación, consejos…" aria-label="Buscar"><div class="res"></div></div>`;
   const inp=b.querySelector('input'),res=b.querySelector('.res');
   const todo=[...noticias().map(n=>({t:n.titulo,s:'Noticias',u:href(n.url)||'#noticias',x:1})),...lista('avisosweb').map(a=>({t:a.titulo,s:'Tablón',u:'#avisos',d:a.texto})),...lista('formacion').map(a=>({t:a.titulo,s:'Formación',u:'#formacion',d:a.desarrollo})),
@@ -200,8 +226,10 @@ function buscador(){const b=document.createElement('div');b.className='bus';b.in
     ...Object.keys(PG).map(k=>({t:PG[k],s:'Sección',u:'#'+k}))];
   const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   inp.oninput=()=>{const q=nrm(inp.value.trim());if(q.length<2){res.innerHTML='';return}const r=todo.filter(o=>nrm(o.t+' '+(o.d||'')).includes(q)).slice(0,30);
-    res.innerHTML=r.map(o=>`<a class="r" href="${esc(o.u)}"${o.x&&/^https/.test(o.u)?' target="_blank" rel="noopener"':''}><small>${esc(o.s)}</small>${esc(o.t)}</a>`).join('')||'<p class="vacio">Sin resultados.</p>'};
+    res.innerHTML=r.map(o=>`<a class="r" href="${esc(o.u)}"${o.x&&/^https/.test(o.u)?' target="_blank" rel="noopener"':''}><small>${esc(o.s)}</small>${esc(o.t)}</a>`).join('')||'<p class="vacio">Sin resultados.</p>';traduce(res)};
   b.onclick=e=>{if(e.target===b||e.target.closest('.r'))b.remove()};addEventListener('keydown',function k(e){if(e.key==='Escape'){b.remove();removeEventListener('keydown',k)}});
-  document.body.appendChild(b);inp.focus()}
+  CAPA().appendChild(b);traduce(b);inp.focus()}
+if(!$('#main')){const w=document.createElement('div');w.className='mroot';w.innerHTML='<div class="top" id="top"></div><header class="cab" id="cab"></header><div class="barras" id="barras"></div><main id="main"></main><footer class="pie" id="pie"></footer>';CAPA().appendChild(w)}
+HOST.setAttribute('lang',LANG);
 carga();
 })();
