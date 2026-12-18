@@ -75,10 +75,11 @@ const fotoSec=k=>{const s=lista('secciones').find(x=>x.id===(SECFOTO[k]||k));con
 const clave=t=>String(t||'').toLowerCase().replace(/[^a-z0-9áéíóúñ]/g,'').slice(0,60);
 
 let ULT='';
-function cargaLocal(){const d=window.__MOTOR__.datos(),al=window.__MOTOR__.alertas?window.__MOTOR__.alertas():null,k2=JSON.stringify([d,al]);if(k2===ULT)return false;ULT=k2;
+function cargaLocal(){const d=window.__MOTOR__.datos(),al=window.__MOTOR__.alertas?window.__MOTOR__.alertas():null,k2=JSON.stringify([d,al,ED()]);if(k2===ULT)return false;ULT=k2;
   for(const k in D)delete D[k];Object.assign(D,d);if(al)S.al=al;return true}
 async function carga(){
-  if(window.__MOTOR__&&window.__MOTOR__.datos){cargaLocal();pinta();window.__MOTOR__.refrescar=()=>{if(!cargaLocal())return;const y=scrollY;pinta(true);scrollTo(0,y)};return}
+  if(window.__MOTOR__&&window.__MOTOR__.datos){cargaLocal();pinta();window.__MOTOR__.refrescar=()=>{if(!cargaLocal())return;const y=scrollY,ab=[...RAIZ.querySelectorAll('details[data-k][open]')].map(d=>d.dataset.k),hs=slI;pinta(true);
+    RAIZ.querySelectorAll('details[data-k]').forEach(d=>{if(ab.includes(d.dataset.k))d.open=true});if(hs)verSl(hs);scrollTo(0,y)};return}
   try{const d=await (await fetch('/datos.json',{cache:'no-cache'})).json();
     for(const k in d)D[k]=(d[k]||[]).map(x=>({id:x.id,...x.data})).sort((a,b)=>(+a.orden||0)-(+b.orden||0))}catch(e){}
   pinta();
@@ -118,7 +119,7 @@ function cabecera(){const r=lista('redes');
 
 /* --------- portada según el modelo --------- */
 /* fotos de portada: las que eliges en tu página privada («Fotos de portada de los modelos»); si no hay, se usan fotos de noticias y secciones */
-function heroFotos(){const el=lista('portadas').filter(x=>imgs(x)[0]).map(x=>{const f=imgs(x)[0];return {u:blob(f),pos:pp(f),t:x.titulo,x:x.texto,url:x.url}});if(el.length)return el;
+function heroFotos(){const el=lista('portadas').filter(x=>imgs(x)[0]).map(x=>{const f=imgs(x)[0];return {u:blob(f),pos:pp(f),t:x.titulo,x:x.texto,url:x.url,pid:x.id,fid:f.id}});if(el.length)return el;
   const fs=[];for(const n of noticias()){const f=imgs(n)[0];if(f&&!fs.some(o=>o.u===blob(f)))fs.push({u:blob(f),pos:pp(f)});if(fs.length>=3)break}
   for(const k of ['servicio','vehiculos','prevencion','alertas','plantilla']){const u=fotoSec(k);if(u&&!fs.some(o=>o.u===u))fs.push({u,pos:'50% 50%'})}return fs.slice(0,6)}
 const ACC={avisos:['avisos','Tablón de anuncios'],alertas:['alertas','Alertas 112'],convocatorias:['convocatorias','Convocatorias'],prevencion:['prevencion','Prevención'],
@@ -129,8 +130,9 @@ function portada(){const fs=heroFotos(),L=M.id,nl=noticias();
   const T0=L==='igualdade'?'Bombeiros en <span>NARÓN</span>':'Benvid@ a <span>BOMBEIROS NARÓN</span>',X0=L==='biblioteca'?'Servicio de Prevención, Extinción de Incendios y Salvamento. Emergencias: 112 · 080.':'Prevención, extinción de incendios y salvamento en el Concello de Narón, las 24 horas.';
   const go=u=>{const v=String(u||'');return /^#[a-z]+$/.test(v)?v:href(v)};
   let h=`<section class="hero${L==='concello'?'':' alto'}" id="hero">${fs.map((o,i)=>`<div class="sl${i?'':' on'}"><div class="bgi" style="background-image:url('${esc(o.u)}');background-position:${esc(o.pos)}"></div>
-   <div class="txt"><div class="w"><h1>${o.t?esc(o.t):T0}</h1><p>${esc(o.x||'')||X0}</p>${go(o.url)?`<a class="btn" href="${esc(go(o.url))}"${/^https/.test(go(o.url))?' target="_blank" rel="noopener"':''}>Ver más ›</a>`:''}</div></div></div>`).join('')}
+   ${ED()?`<div class="hed">${EDH().hero(o.pid,o.fid)}</div>`:''}<div class="txt"><div class="w"><h1>${o.t?esc(o.t):T0}</h1><p>${esc(o.x||'')||X0}</p>${go(o.url)?`<a class="btn" href="${esc(go(o.url))}"${/^https/.test(go(o.url))?' target="_blank" rel="noopener"':''}>Ver más ›</a>`:''}</div></div></div>`).join('')}
    ${fs.length>1?`<button type="button" class="hnav pr" data-sl="-1" aria-label="Foto anterior">‹</button><button type="button" class="hnav nx" data-sl="+1" aria-label="Foto siguiente">›</button><div class="dots">${fs.map((_,i)=>`<button type="button" class="${i?'':'on'}" data-sl="${i}" aria-label="Imagen ${i+1}"></button>`).join('')}</div>`:''}</section>`;
+  h+='<!--edp-->';
   if(L==='concello'){
     h+=accHtml(['avisos','alertas','convocatorias','prevencion','memorias','personal']);
     h+=`<section class="blq"><div class="w">${tt('Noticias','Bombeiros Narón','Narón al día')}<div class="news cuatro">${nl.slice(0,4).map(n=>nwHtml(n)).join('')||vacio('Aún no hay noticias.')}</div><a class="mas" href="#noticias">Descubre más ›</a></div></section>`;
@@ -149,6 +151,7 @@ function portada(){const fs=heroFotos(),L=M.id,nl=noticias();
     h+=`<section class="blq gris"><div class="w">${tt('Servicios y recursos','Bombeiros Narón','Todo el servicio')}<div class="bans">${['servicio','plantilla','vehiculos','avisos','alertas','convocatorias','memorias','ciudadania','contacto'].map(k=>`<a class="ban" href="#${k}">${ic(k)}<span>${esc(PG[k])}</span></a>`).join('')}</div></div></section>`;
   }
   h+=window.MapaInt?MapaInt.html():'';
+  if(ED())h=h.replace('<!--edp-->',`<section class="blq" style="padding-bottom:0"><div class="w">${EDH().panel(PCOLS.inicio)}</div></section>`);
   return h}
 function axenda(){const av=lista('avisosweb'),cv=lista('convocatorias');const ev=[...av.map(a=>({...a,k:'avisos'})),...cv.map(c=>({...c,k:'convocatorias'}))].sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||''))).slice(0,4);
   return `<div class="box"><h3>${ic('avisos')}Tablón · En tu ciudad</h3>${ev.map(e=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(e.fecha||'');return `<a class="ev" href="#${e.k}"><span class="dt">${m?+m[3]:'·'}<small>${m?MESES[+m[2]-1]:''}</small></span><span><b>${esc(e.titulo)}</b><em>${esc(e.nivel||'Convocatoria')}</em></span></a>`}).join('')||vacio('No hay avisos.')}<a class="mas" href="#avisos">Ver el tablón ›</a></div>`}
@@ -181,6 +184,11 @@ function ficha(col,id){const x=lista(col).find(o=>o.id===id);if(!x)return;const 
 function prevSub(id){const b=lista('prevbotones').find(o=>o.id===id);if(!b)return vacio('No encontrado.');
   return `${b.desarrollo?`<p class="intro">${esc(b.desarrollo)}</p>`:''}${galHtml(imgs(b))}${href(b.url)?`<div class="dl" style="margin-bottom:22px"><a href="${esc(b.url)}" target="_blank" rel="noopener">Abrir enlace ↗</a></div>`:''}
    ${tarjetas(hijos('prevbotones',b.id),'bloques','Próximamente.')}<a class="mas" href="#prevencion">‹ Volver a Prevención</a>`}
+const EDH=()=>window.__MOTOR__&&window.__MOTOR__.ed;
+const ED=()=>!!(EDH()&&EDH().on());
+const PCOLS={servicio:['infoservicio','docservicio'],historia:['historia'],plantilla:['plantilla'],vehiculos:['vehiculos'],memorias:['memorias'],intervenciones:['intervenciones'],noticias:['noticias'],
+ avisos:['avisosweb'],ciudadania:['ciudadania'],prevencion:['prevbotones','infoprevencion'],mapas:['mapasweb','mapastiempo'],convocatorias:['convocatorias'],formacion:['formacion'],redes:['redes'],enlaces:['directo','enlaces'],
+ inicio:['portadas','noticias','avisosweb']};
 /* --------- páginas interiores --------- */
 let anio='';
 const R={
@@ -214,8 +222,8 @@ const INTRO={servicio:'Quiénes somos, qué hacemos y cómo trabajamos.',plantil
  avisos:'Comunicados y anuncios de Bombeiros Narón.',alertas:'Avisos meteorológicos del 112 Galicia que afectan a Narón.',ciudadania:'Información útil para vecinos y vecinas.',prevencion:'Simulacros, revisiones y consejos de prevención.',
  mapas:'Mapas del Concello, incidencias del 112 y riesgo de incendio.',convocatorias:'Procesos de selección y empleo del servicio.',formacion:'Cursos, prácticas y maniobras del personal.',memorias:'Memorias anuales de actividad.',historia:'Los hitos del servicio desde su creación.'};
 function pagina(k,sub){const g=grupo(k),bt=sub&&lista('prevbotones').find(o=>o.id===sub),f=(bt&&(imgs(bt)[0]?blob(imgs(bt)[0]):''))||fotoSec(k),T=bt?bt.titulo:PG[k];
-  return `<section class="pcab"${f?` style="background-image:url('${esc(f)}')"`:''}><div class="w"><div class="miga"><a href="#inicio">Inicio</a> › ${esc(g?g[0]:'')} › ${sub?`<a href="#${k}">${esc(PG[k])}</a> › `:''}${esc(sub?T:PG[k])}</div><h1>${esc(T)}</h1></div></section>
-   <div class="w pag"><aside class="lat"><b>${esc(g?g[0]:'')}</b>${(g?g[1]:[]).map(x=>`<a href="#${x}" class="${x===k?'on':''}">${esc(PG[x])}</a>`).join('')}</aside><div>${sub?prevSub(sub):`${INTRO[k]?`<p class="intro">${esc(INTRO[k])}</p>`:''}${R[k]()}`}</div></div>${k==='intervenciones'&&window.MapaInt?MapaInt.html():''}`}
+  return `<section class="pcab"${f?` style="background-image:url('${esc(f)}')"`:''}><div class="w"><div class="miga"><a href="#inicio">Inicio</a> › ${esc(g?g[0]:'')} › ${sub?`<a href="#${k}">${esc(PG[k])}</a> › `:''}${esc(sub?T:PG[k])}</div><h1>${esc(T)}</h1>${ED()&&!sub?EDH().sec(SECFOTO[k]||k):''}</div></section>
+   <div class="w pag"><aside class="lat"><b>${esc(g?g[0]:'')}</b>${(g?g[1]:[]).map(x=>`<a href="#${x}" class="${x===k?'on':''}">${esc(PG[x])}</a>`).join('')}</aside><div>${ED()?EDH().panel(sub?['bloques']:(PCOLS[k]||[]),sub?'prevbotones/'+sub:null):''}${sub?prevSub(sub):`${INTRO[k]?`<p class="intro">${esc(INTRO[k])}</p>`:''}${R[k]()}`}</div></div>${k==='intervenciones'&&window.MapaInt?MapaInt.html():''}`}
 
 /* --------- render, rutas y visor --------- */
 let slI=0,slT=null;
@@ -225,7 +233,7 @@ function pinta(){slI=0;cabecera();const k=ruta(),sm=/^prevencion-(.+)$/.exec(k),
   RAIZ.querySelectorAll('.nav>div[data-g]').forEach(d=>d.classList.toggle('on',!!(grupo(pg)&&grupo(pg)[0]===d.dataset.g)));
   if(!INTERNO)document.title=(pg==='inicio'?'':PG[pg]+' · ')+'Bombeiros Narón';
   traduce(RAIZ===document?document.body:RAIZ);if(M.trasPintar)M.trasPintar(pg);
-  clearInterval(slT);const sl=RAIZ.querySelectorAll('#hero .sl');if(sl.length>1)slT=setInterval(()=>verSl(slI+1),6500)}
+  clearInterval(slT);const sl=RAIZ.querySelectorAll('#hero .sl');if(sl.length>1&&!ED())slT=setInterval(()=>verSl(slI+1),6500)}
 function verSl(i){const sl=RAIZ.querySelectorAll('#hero .sl'),d=RAIZ.querySelectorAll('#hero .dots button');if(!sl.length)return;slI=(i+sl.length)%sl.length;sl.forEach((s,j)=>s.classList.toggle('on',j===slI));d.forEach((b,j)=>b.classList.toggle('on',j===slI))}
 if(!INTERNO)addEventListener('hashchange',()=>{anio='';$('#nav')&&$('#nav').classList.remove('open');pinta();scrollTo(0,0)});
 RAIZ.addEventListener('click',e=>{
