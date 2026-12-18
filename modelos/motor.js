@@ -88,6 +88,8 @@ function cabecera(){const r=lista('redes');
    <div><h4>Directo a</h4>${lista('directo').filter(x=>href(x.url)).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nombre)}</a>`).join('')}<a href="/">Web actual de Bombeiros Narón</a><a href="/modelos/">Otros modelos de formato</a></div></div></div>
    <div class="w"><div class="leg"><span>© ${new Date().getFullYear()} Bombeiros Narón · Concello de Narón</span><a href="https://naron.gal" target="_blank" rel="noopener">naron.gal</a>${r.filter(x=>href(x.url)).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.red)}</a>`).join('')}</div></div>`;
   $('#modelo').textContent='Modelo: '+M.nombre+' · ver otros';
+  {const g=nivelAl()||0,BT={0:'ALERTAS METEOROLÓGICAS · 112 GALICIA',1:'ALERTAS AMARILLAS ACTIVAS',2:'ALERTAS NARANJAS ACTIVAS',3:'ALERTAS ROJAS ACTIVAS'};
+   $('#barras').innerHTML=`<div class="w"><a class="bar112 n${g}${g?' activa':''}" href="#alertas">${g?'<b class="faro" aria-hidden="true"></b>':''}${ic('alertas')}<span>${BT[g]}</span><i>▸</i></a></div>`}
 }
 
 /* --------- portada según el modelo --------- */
