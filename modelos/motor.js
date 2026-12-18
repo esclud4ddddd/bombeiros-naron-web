@@ -162,6 +162,25 @@ function cifras(){const c=lista('config').find(x=>x.id==='cifras');if(!c)return 
   return `<div class="cif"><div class="cf"><b>${esc(c.total)}</b><span>intervenciones en ${esc(c.anio)}</span></div><div class="cf"><b>${esc(c.km2)} km²</b><span>de término municipal</span></div><div class="cf"><b>${esc(c.hidrantes)}</b><span>hidrantes revisados</span></div><div class="cf"><b>+${Math.round((c.total-c.anterior)/Math.max(1,c.anterior)*100)}%</b><span>respecto a ${esc(c.anio-1)} (${esc(c.anterior)})</span></div></div>
    <div class="it" style="margin-top:22px"><h3>Intervenciones por tipo · ${esc(c.anio)}</h3>${(c.tipos||[]).map(t=>`<div class="bar"><span>${esc(t.n)}</span><i style="width:${Math.max(2,(+t.a||0)/mx*100)}%"></i><b>${esc(t.a)}</b></div>`).join('')}</div>`}
 
+/* tarjetas grandes (como en el editor): portada, fecha, etiqueta, título y resumen; al pulsar, ficha con todo y sus fotos */
+const txt=x=>x.desarrollo||x.texto||'';
+const ordF=l=>[...l].sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||''))||(+b.orden||0)-(+a.orden||0));
+function tarjetas(l,col,vac){l=ordF(l);if(!l.length)return vacio(vac);
+  return `<div class="fcs">${l.map((x,i)=>{const f=imgs(x)[0],n=imgs(x).length,m=/^(\d{4})-(\d{2})-(\d{2})/.exec(x.fecha||'');
+    return `<button type="button" class="fc${i===0&&l.length>2?' dest':''}" data-ficha="${col}|${esc(x.id)}"><span class="fcf">${f?`<img src="${blob(f)}" alt="" loading="lazy" style="object-position:${pp(f)}">`:`<span class="ph0">${ic(col==='formacion'?'formacion':'prevencion')}</span>`}
+      ${m?`<span class="fcd">${+m[3]}<small>${MESES[+m[2]-1]} ${m[1]}</small></span>`:''}${n>1?`<span class="fcn">${n} fotos</span>`:''}</span>
+      <span class="fcb">${x.etiqueta?`<span class="fce">${esc(x.etiqueta)}</span>`:''}<b>${esc(x.titulo||'')}</b>${txt(x)?`<span class="fct">${esc(txt(x))}</span>`:''}<span class="fcv">Ver más ›</span></span></button>`}).join('')}</div>`}
+function ficha(col,id){const x=lista(col).find(o=>o.id===id);if(!x)return;const fs=imgs(x),u=href(x.url),u2=href(x.url2),d=docs(x);
+  const v=document.createElement('div');v.className='det';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');
+  v.innerHTML=`<div class="detc"><button type="button" class="detx" aria-label="Cerrar">✕</button>${fs[0]?`<button type="button" class="detf" data-gal="${esc(fs.map(o=>o.id).join(','))}" data-i="0"><img src="${blob(fs[0])}" alt="" style="object-position:${pp(fs[0])}"></button>`:''}
+    <div class="detb">${x.etiqueta?`<span class="fce">${esc(x.etiqueta)}</span>`:''}<h2>${esc(x.titulo||'')}</h2><span class="md">${[x.fecha?fecha(x.fecha):'',x.lugar||''].filter(Boolean).map(esc).join(' · ')}</span>
+    ${txt(x)?`<p class="dett">${esc(txt(x))}</p>`:''}${u||u2||d.length?`<div class="dl">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">Abrir enlace ↗</a>`:''}${u2?`<a href="${esc(u2)}" target="_blank" rel="noopener">Otro enlace ↗</a>`:''}${d.map(f=>`<a href="${blob(f)}" target="_blank" rel="noopener">⭳ ${esc(f.name)}</a>`).join('')}</div>`:''}
+    ${fs.length>1?`<h3 class="deth">Fotos (${fs.length})</h3><div class="mos">${fs.map((f,i)=>`<button type="button" data-gal="${esc(fs.map(o=>o.id).join(','))}" data-i="${i}" aria-label="Ver foto ${i+1}"><img src="${blob(f)}" alt="" loading="lazy" style="object-position:${pp(f)}"></button>`).join('')}</div>`:''}</div></div>`;
+  const fin=()=>{v.remove();removeEventListener('keydown',kb)},kb=e=>{if(e.key==='Escape'&&!RAIZ.querySelector('.vis'))fin()};
+  v.addEventListener('click',e=>{if(e.target===v||e.target.closest('.detx'))fin()});addEventListener('keydown',kb);CAPA().appendChild(v);traduce(v);v.querySelector('.detx').focus()}
+function prevSub(id){const b=lista('prevbotones').find(o=>o.id===id);if(!b)return vacio('No encontrado.');
+  return `${b.desarrollo?`<p class="intro">${esc(b.desarrollo)}</p>`:''}${galHtml(imgs(b))}${href(b.url)?`<div class="dl" style="margin-bottom:22px"><a href="${esc(b.url)}" target="_blank" rel="noopener">Abrir enlace ↗</a></div>`:''}
+   ${tarjetas(hijos('prevbotones',b.id),'bloques','Próximamente.')}<a class="mas" href="#prevencion">‹ Volver a Prevención</a>`}
 /* --------- páginas interiores --------- */
 let anio='';
 const R={
@@ -178,12 +197,14 @@ const R={
  alertas:()=>{const j=S.al,T=['Sin avisos','Amarilla','Naranja','Roja'];return `${alertaHtml()}<div class="list" style="margin-top:18px">${(j&&j.alertas||[]).map(a=>`<div class="it"><span class="tag ${+a.nivel>=3?'urg':+a.nivel===2?'imp':'info'}">Alerta ${esc(T[+a.nivel]||'')}</span><h3 style="margin-top:8px">${esc(a.tipo_es||a.tipo||'Aviso meteorológico')}</h3><span class="md">${esc(a.zona||'Narón')}</span></div>`).join('')}</div>
    <div class="dl" style="margin-top:20px"><a href="https://www.axega112.gal/gl" target="_blank" rel="noopener">Avisos del 112 Galicia ↗</a>${lista('mapastiempo').filter(x=>href(x.url)).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nombre)} ↗</a>`).join('')}</div>`},
  ciudadania:()=>{const l=lista('ciudadania'),ap=[...new Set(l.map(x=>x.apartado||'Otros'))];return ap.map(a=>`<h2 style="margin:6px 0 14px;font-size:1.3rem">${esc(a)}</h2><div class="list" style="margin-bottom:28px">${l.filter(x=>(x.apartado||'Otros')===a).map(x=>`<div class="it"><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p>${galHtml(imgs(x),'peq')}${dlHtml(x)}</div>`).join('')}</div>`).join('')||vacio('Sin contenido.')},
- prevencion:()=>`<div class="g2">${lista('infoprevencion').map(x=>`<div class="it"><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p></div>`).join('')}</div>
-   ${lista('prevbotones').map(b=>`<h2 style="margin:36px 0 14px;font-size:1.4rem">${esc(b.titulo)}</h2>${b.desarrollo?`<p class="intro">${esc(b.desarrollo)}</p>`:''}<div class="list">${hijos('prevbotones',b.id).map(bloqueHtml).join('')||vacio('Próximamente.')}</div>`).join('')}`,
+ prevencion:()=>`<div class="pvg" style="margin-top:0">${lista('prevbotones').map(b=>{const h=hijos('prevbotones',b.id),f=imgs(b)[0]||h.map(x=>imgs(x)[0]).find(Boolean),nf=h.reduce((s2,x)=>s2+imgs(x).length,0);
+     return `<a class="pv" href="#prevencion-${esc(b.id)}"><span class="pvf">${f?`<img src="${blob(f)}" alt="" loading="lazy" style="object-position:${pp(f)}">`:`<span class="ph0">${ic('prevencion')}</span>`}</span>
+       <span class="pvb"><b>${esc(b.titulo)}</b>${b.desarrollo?`<span class="pvd">${esc(b.desarrollo)}</span>`:''}<span class="pvm">${h.length?`${h.length} ${h.length===1?'publicación':'publicaciones'}${nf?` · ${nf} fotos`:''}`:'Próximamente'}</span><span class="pvv">Ver ›</span></span></a>`}).join('')}</div>
+   ${lista('infoprevencion').length?`<h2 style="margin:40px 0 14px;font-size:1.3rem">Más información</h2><div class="acord">${lista('infoprevencion').map(x=>`<details><summary>${esc(x.titulo)}</summary><p>${esc(x.texto)}</p></details>`).join('')}</div>`:''}`,
  mapas:()=>`<div class="g2">${lista('mapasweb').map(m=>{const f=imgs(m)[0],u=href(m.url);return `<a class="veh" style="text-decoration:none" ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:''}><div class="im" style="padding:0">${f?`<img src="${blob(f)}" alt="" style="width:100%;height:100%;object-fit:cover">`:ic('mapas')}</div><div class="bd"><h3>${esc(m.titulo)} ↗</h3></div></a>`}).join('')}</div>
    <h2 style="margin:34px 0 14px;font-size:1.3rem">Tiempo</h2><div class="box">${lista('mapastiempo').filter(x=>href(x.url)).map(x=>`<a class="lk" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nombre)} · ${esc(x.detalle)}</a>`).join('')}</div>`,
  convocatorias:()=>`<div class="list">${lista('convocatorias').map(c=>`<div class="it"><span class="tag">${esc(c.estado||'Convocatoria')}</span><h3 style="margin-top:8px">${esc(c.titulo)}</h3>${c.fecha?`<span class="md">${esc(fecha(c.fecha))}</span>`:''}<p>${esc(c.detalle||c.texto||'')}</p>${dlHtml(c)}</div>`).join('')||vacio('Ahora mismo no hay convocatorias abiertas.')}</div>`,
- formacion:()=>`<div class="list">${lista('formacion').sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||''))).map(f=>`<div class="it">${f.etiqueta?`<span class="tag" style="background:#d3271c;color:#fff">${esc(f.etiqueta)}</span>`:''}<h3 style="margin-top:8px">${esc(f.titulo)}</h3>${f.fecha?`<span class="md">${esc(fecha(f.fecha))}</span>`:''}${f.desarrollo?`<p>${esc(f.desarrollo)}</p>`:''}${dlHtml(f)}${galHtml(imgs(f),'peq')}</div>`).join('')||vacio('Sin formaciones publicadas.')}</div>`,
+ formacion:()=>tarjetas(lista('formacion'),'formacion','Sin formaciones publicadas.'),
  contacto:()=>`<div class="tri"><div class="box"><h3>${ic('servicio')}Parque de Bombeiros</h3><p>Avda. Bernardo Romero, Polígono Río do Pozo<br>15578 Narón (A Coruña)</p><a class="btn" href="https://www.google.com/maps/search/?api=1&query=Parque+de+Bombeiros+Nar%C3%B3n+R%C3%ADo+do+Pozo" target="_blank" rel="noopener">Cómo llegar ↗</a></div>
    <div class="box"><h3>${ic('tel')}Teléfonos</h3><a class="lk" href="tel:112">Emergencias: 112</a><a class="lk" href="tel:080">Bomberos: 080</a><a class="lk" href="tel:981390000">Parque: 981 390 000</a></div>
    <div class="box"><h3>${ic('redes')}Redes sociales</h3>${lista('redes').filter(x=>href(x.url)).map(x=>`<a class="lk" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.red)} · ${esc(x.usuario||'')}</a>`).join('')}</div></div>`,
@@ -192,14 +213,14 @@ const R={
 const INTRO={servicio:'Quiénes somos, qué hacemos y cómo trabajamos.',plantilla:'Personal del servicio por categorías.',vehiculos:'Parque móvil del SPEIS de Narón.',noticias:'Noticias de prensa sobre el servicio, ordenadas por año.',
  avisos:'Comunicados y anuncios de Bombeiros Narón.',alertas:'Avisos meteorológicos del 112 Galicia que afectan a Narón.',ciudadania:'Información útil para vecinos y vecinas.',prevencion:'Simulacros, revisiones y consejos de prevención.',
  mapas:'Mapas del Concello, incidencias del 112 y riesgo de incendio.',convocatorias:'Procesos de selección y empleo del servicio.',formacion:'Cursos, prácticas y maniobras del personal.',memorias:'Memorias anuales de actividad.',historia:'Los hitos del servicio desde su creación.'};
-function pagina(k){const g=grupo(k),f=fotoSec(k);
-  return `<section class="pcab"${f?` style="background-image:url('${esc(f)}')"`:''}><div class="w"><div class="miga"><a href="#inicio">Inicio</a> › ${esc(g?g[0]:'')} › ${esc(PG[k])}</div><h1>${esc(PG[k])}</h1></div></section>
-   <div class="w pag"><aside class="lat"><b>${esc(g?g[0]:'')}</b>${(g?g[1]:[]).map(x=>`<a href="#${x}" class="${x===k?'on':''}">${esc(PG[x])}</a>`).join('')}</aside><div>${INTRO[k]?`<p class="intro">${esc(INTRO[k])}</p>`:''}${R[k]()}</div></div>${k==='intervenciones'&&window.MapaInt?MapaInt.html():''}`}
+function pagina(k,sub){const g=grupo(k),bt=sub&&lista('prevbotones').find(o=>o.id===sub),f=(bt&&(imgs(bt)[0]?blob(imgs(bt)[0]):''))||fotoSec(k),T=bt?bt.titulo:PG[k];
+  return `<section class="pcab"${f?` style="background-image:url('${esc(f)}')"`:''}><div class="w"><div class="miga"><a href="#inicio">Inicio</a> › ${esc(g?g[0]:'')} › ${sub?`<a href="#${k}">${esc(PG[k])}</a> › `:''}${esc(sub?T:PG[k])}</div><h1>${esc(T)}</h1></div></section>
+   <div class="w pag"><aside class="lat"><b>${esc(g?g[0]:'')}</b>${(g?g[1]:[]).map(x=>`<a href="#${x}" class="${x===k?'on':''}">${esc(PG[x])}</a>`).join('')}</aside><div>${sub?prevSub(sub):`${INTRO[k]?`<p class="intro">${esc(INTRO[k])}</p>`:''}${R[k]()}`}</div></div>${k==='intervenciones'&&window.MapaInt?MapaInt.html():''}`}
 
 /* --------- render, rutas y visor --------- */
 let slI=0,slT=null;
-function pinta(){slI=0;cabecera();const k=ruta();const pg=R[k]?k:'inicio';
-  $('#main').innerHTML=pg==='inicio'?portada():pagina(pg);
+function pinta(){slI=0;cabecera();const k=ruta(),sm=/^prevencion-(.+)$/.exec(k),sub=sm?sm[1]:null;const pg=sub?'prevencion':R[k]?k:'inicio';
+  $('#main').innerHTML=pg==='inicio'?portada():pagina(pg,sub);
   if(window.MapaInt)MapaInt.init(RAIZ===document?document:RAIZ,M.base!=null?M.base:'/');
   RAIZ.querySelectorAll('.nav>div[data-g]').forEach(d=>d.classList.toggle('on',!!(grupo(pg)&&grupo(pg)[0]===d.dataset.g)));
   if(!INTERNO)document.title=(pg==='inicio'?'':PG[pg]+' · ')+'Bombeiros Narón';
@@ -208,7 +229,8 @@ function pinta(){slI=0;cabecera();const k=ruta();const pg=R[k]?k:'inicio';
 function verSl(i){const sl=RAIZ.querySelectorAll('#hero .sl'),d=RAIZ.querySelectorAll('#hero .dots button');if(!sl.length)return;slI=(i+sl.length)%sl.length;sl.forEach((s,j)=>s.classList.toggle('on',j===slI));d.forEach((b,j)=>b.classList.toggle('on',j===slI))}
 if(!INTERNO)addEventListener('hashchange',()=>{anio='';$('#nav')&&$('#nav').classList.remove('open');pinta();scrollTo(0,0)});
 RAIZ.addEventListener('click',e=>{
-  if(INTERNO){const a=e.target.closest('a[href]');if(a){const h=a.getAttribute('href');if(/^#[a-z]*$/.test(h)){e.preventDefault();$('#nav')&&$('#nav').classList.remove('open');return ir(h.slice(1)||'inicio')}if(h==='/personal'&&M.onPersonal){e.preventDefault();return M.onPersonal()}}}const t=e.target.closest('[data-sl],[data-gal],[data-y],.nav>div>button');if(!t)return;
+  const fc=e.target.closest('[data-ficha]');if(fc){const [c,i]=fc.dataset.ficha.split('|');return ficha(c,i)}
+  if(INTERNO){const a=e.target.closest('a[href]');if(a){const h=a.getAttribute('href');if(/^#[a-z0-9-]*$/.test(h)){e.preventDefault();$('#nav')&&$('#nav').classList.remove('open');return ir(h.slice(1)||'inicio')}if(h==='/personal'&&M.onPersonal){e.preventDefault();return M.onPersonal()}}}const t=e.target.closest('[data-sl],[data-gal],[data-y],.nav>div>button');if(!t)return;
   if(t.dataset.sl!=null){const v=t.dataset.sl;clearInterval(slT);slT=setInterval(()=>verSl(slI+1),6500);return verSl(/^[+-]/.test(v)?slI+ +v:+v)}
   if(t.dataset.y!=null){anio=t.dataset.y;return pinta()}
   if(t.dataset.gal)return visor(t.dataset.gal.split(','),+t.dataset.i);
