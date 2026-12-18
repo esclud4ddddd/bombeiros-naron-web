@@ -2,46 +2,6 @@
  "cleanUrls": true,
  "rewrites": [
   {
-   "source": "/_blob/4f07ec8885ef6328c0f5771054e086ad",
-   "destination": "/archivos/4f07ec8885ef6328c0f5771054e086ad.jpg"
-  },
-  {
-   "source": "/_blob/afd342440193341e4543bb9cbebd5b64",
-   "destination": "/archivos/afd342440193341e4543bb9cbebd5b64.jpg"
-  },
-  {
-   "source": "/_blob/c3f9b0302ee8ccfe6ee935fa3b10869f",
-   "destination": "/archivos/c3f9b0302ee8ccfe6ee935fa3b10869f.jpg"
-  },
-  {
-   "source": "/_blob/5ba0ce375e74ffa0e0181e0c50c4b799",
-   "destination": "/archivos/5ba0ce375e74ffa0e0181e0c50c4b799.jpg"
-  },
-  {
-   "source": "/_blob/a5df7153b8fb9a41a5634f3aedf6fed5",
-   "destination": "/archivos/a5df7153b8fb9a41a5634f3aedf6fed5.jpg"
-  },
-  {
-   "source": "/_blob/0d998fccd836ac2876fbcd51533b76f4",
-   "destination": "/archivos/0d998fccd836ac2876fbcd51533b76f4.jpg"
-  },
-  {
-   "source": "/_blob/ee635240ea8d7c8b9040812f087d7766",
-   "destination": "/archivos/ee635240ea8d7c8b9040812f087d7766.jpg"
-  },
-  {
-   "source": "/_blob/94f54b3498cfaef8a9a276d9a6dfcdef",
-   "destination": "/archivos/94f54b3498cfaef8a9a276d9a6dfcdef.jpg"
-  },
-  {
-   "source": "/_blob/d4e43413983b7c13eb15693638196bdc",
-   "destination": "/archivos/d4e43413983b7c13eb15693638196bdc.jpg"
-  },
-  {
-   "source": "/_blob/89404a997ffd78425bc4e91c938728f8",
-   "destination": "/archivos/89404a997ffd78425bc4e91c938728f8.jpg"
-  },
-  {
    "source": "/_blob/4941d0e766e7c2125b44b944102ff131",
    "destination": "/archivos/4941d0e766e7c2125b44b944102ff131.png"
   },
@@ -100,6 +60,46 @@
   {
    "source": "/_blob/8b97e141ca7c7b8ce3162337a3f6b235",
    "destination": "/archivos/8b97e141ca7c7b8ce3162337a3f6b235.png"
+  },
+  {
+   "source": "/_blob/89404a997ffd78425bc4e91c938728f8",
+   "destination": "/archivos/89404a997ffd78425bc4e91c938728f8.jpg"
+  },
+  {
+   "source": "/_blob/d4e43413983b7c13eb15693638196bdc",
+   "destination": "/archivos/d4e43413983b7c13eb15693638196bdc.jpg"
+  },
+  {
+   "source": "/_blob/94f54b3498cfaef8a9a276d9a6dfcdef",
+   "destination": "/archivos/94f54b3498cfaef8a9a276d9a6dfcdef.jpg"
+  },
+  {
+   "source": "/_blob/ee635240ea8d7c8b9040812f087d7766",
+   "destination": "/archivos/ee635240ea8d7c8b9040812f087d7766.jpg"
+  },
+  {
+   "source": "/_blob/0d998fccd836ac2876fbcd51533b76f4",
+   "destination": "/archivos/0d998fccd836ac2876fbcd51533b76f4.jpg"
+  },
+  {
+   "source": "/_blob/a5df7153b8fb9a41a5634f3aedf6fed5",
+   "destination": "/archivos/a5df7153b8fb9a41a5634f3aedf6fed5.jpg"
+  },
+  {
+   "source": "/_blob/5ba0ce375e74ffa0e0181e0c50c4b799",
+   "destination": "/archivos/5ba0ce375e74ffa0e0181e0c50c4b799.jpg"
+  },
+  {
+   "source": "/_blob/c3f9b0302ee8ccfe6ee935fa3b10869f",
+   "destination": "/archivos/c3f9b0302ee8ccfe6ee935fa3b10869f.jpg"
+  },
+  {
+   "source": "/_blob/afd342440193341e4543bb9cbebd5b64",
+   "destination": "/archivos/afd342440193341e4543bb9cbebd5b64.jpg"
+  },
+  {
+   "source": "/_blob/4f07ec8885ef6328c0f5771054e086ad",
+   "destination": "/archivos/4f07ec8885ef6328c0f5771054e086ad.jpg"
   },
   {
    "source": "/_blob/369a53f1988a14a052d0643a5e3d1331",
