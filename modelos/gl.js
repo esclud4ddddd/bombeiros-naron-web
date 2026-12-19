@@ -45,7 +45,7 @@ window.GL_DIC={
 'Inspecciones':'Inspeccións','Retirada de nidos':'Retirada de niños','Enjambres':'Enxames','Neutralización con marcadora':'Neutralización con marcadora','Cremación in situ':'Cremación in situ',
 'Planes de intervención (PIO)':'Plans de intervención (PIO)','Revisión de hidrantes':'Revisión de hidrantes','Simulacros':'Simulacros','Competiciones':'Competicións','Revisión de instalaciones':'Revisión de instalacións',
 'Jornadas internas':'Xornadas internas','Jornadas externas':'Xornadas externas','Animales de compañía':'Animais de compañía','Aves':'Aves','Ascensores':'Ascensores','En viviendas':'En vivendas','Medio natural':'Medio natural','Atragantamiento':'Atragoamento',
-'Accidentes por carretera en el plano.':'Accidentes por estrada no plano.','Cerrar':'Pechar','Anterior':'Anterior','Siguiente':'Seguinte','Editar esta página':'Editar esta páxina'};
+'Accidentes por carretera en el plano.':'Accidentes por estrada no plano.','Cerrar':'Pechar','Anterior':'Anterior','Siguiente':'Seguinte','Editar esta página':'Editar esta páxina','Quiénes somos y qué hacemos':'Quen somos e que facemos','El equipo del servicio':'O equipo do servizo','Nuestro parque móvil':'O noso parque móbil','Simulacros, PIO’s y consejos':'Simulacros, PIO’s e consellos','Cursos y maniobras':'Cursos e manobras','Trámites e información útil':'Trámites e información útil','Mapas de Narón y del 112':'Mapas de Narón e do 112','Síguenos en redes':'Síguenos nas redes'};
 window.GL_REG=[
 [/^(\d+) personas forman el servicio\.$/,'$1 persoas forman o servizo.'],[/^intervenciones en (\d+)$/,'intervencións en $1'],[/^respecto a (\d+) \((\d+)\)$/,'respecto a $1 ($2)'],
 [/^Intervenciones por tipo · (\d+)$/,'Intervencións por tipo · $1'],[/^Memoria (\d+)$/,'Memoria $1'],

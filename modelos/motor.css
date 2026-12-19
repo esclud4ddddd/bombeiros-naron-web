@@ -376,3 +376,15 @@ h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0}
 .hero .hed{position:absolute;z-index:4;top:14px;left:0;right:0}
 .hero .hed .edt{justify-content:center;margin:0}
 .hero .hed .btn{box-shadow:0 4px 14px rgba(0,0,0,.3)}
+
+/* «De tu interés» con iconos */
+.ics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:18px}
+.icn{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:30px 18px 26px;background:var(--card);border:1px solid var(--line);border-radius:12px;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s,color .2s}
+.ico{display:grid;place-items:center;width:96px;height:96px;border-radius:50%;background:color-mix(in srgb,var(--tx) 10%,transparent);margin-bottom:6px;transition:background .2s}
+.ico svg{width:58px;height:58px;fill:none;stroke:var(--tx);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s,transform .3s}
+.icn b{font:800 1.08rem var(--head);color:var(--tx2,inherit);transition:color .2s}
+.icn small{font-size:.86rem;color:var(--muted);transition:color .2s}
+.icn:hover{transform:translateY(-5px);box-shadow:0 16px 34px rgba(0,0,0,.14);background:var(--tx);color:#fff}
+.icn:hover .ico{background:rgba(255,255,255,.18)}
+.icn:hover .ico svg{stroke:#fff;transform:scale(1.08)}
+.icn:hover b,.icn:hover small{color:#fff}

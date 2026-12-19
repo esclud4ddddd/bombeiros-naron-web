@@ -52,6 +52,17 @@ const IC={
  historia:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  tel:'<path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
  buscar:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'};
+/* iconos grandes que ilustran cada categoría («De tu interés») */
+const ICG={
+ servicio:'<path d="M8 56h48M12 56V26L32 12l20 14v30"/><path d="M22 56V38h20v18M22 44h20M22 50h20"/><path d="M32 12V4m0 0h9l-3 3 3 3h-9"/><circle cx="32" cy="27" r="4"/>',
+ plantilla:'<path d="M10 42c0-13 10-23 22-23s22 10 22 23"/><path d="M6 42h52v5a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z"/><path d="M32 19v-5M27 14h10M20 42V31M44 42V31M32 23v19"/>',
+ vehiculos:'<path d="M4 46V28h30v18M34 32h12l8 7v7h-4"/><path d="M4 46h4M18 46h18M46 46h-4"/><circle cx="13" cy="47" r="5"/><circle cx="41" cy="47" r="5"/><path d="M6 22l36-10M10 21l-1-4M18 19l-1-4M26 17l-1-4M34 15l-1-4M38 37h8"/>',
+ prevencion:'<path d="M24 22h14a3 3 0 0 1 3 3v31a3 3 0 0 1-3 3H24a3 3 0 0 1-3-3V25a3 3 0 0 1 3-3z"/><path d="M27 22v-6h8v6M35 16h6l6-4M31 12V8M21 34h20"/><path d="M47 12c3 2 5 5 5 9"/>',
+ formacion:'<path d="M4 24 32 12l28 12-28 12z"/><path d="M16 29v13c9 7 23 7 32 0V29M58 25v15"/><circle cx="58" cy="43" r="2.5"/>',
+ ciudadania:'<circle cx="20" cy="20" r="7"/><circle cx="44" cy="20" r="7"/><path d="M6 50c0-9 6-16 14-16s14 7 14 16M30 50c0-9 6-16 14-16s14 7 14 16"/><path d="M32 30c-2-3-6-2-6 1 0 3 6 6 6 6s6-3 6-6c0-3-4-4-6-1z"/>',
+ mapas:'<path d="M6 16l16-6 20 6 16-6v38l-16 6-20-6-16 6z"/><path d="M22 10v38M42 16v14"/><path d="M42 30c-5 0-8 4-8 8 0 6 8 14 8 14s8-8 8-14c0-4-3-8-8-8z"/><circle cx="42" cy="38" r="3"/>',
+ redes:'<rect x="18" y="6" width="28" height="52" rx="5"/><path d="M28 52h8"/><circle cx="26" cy="30" r="3.5"/><circle cx="38" cy="22" r="3.5"/><circle cx="38" cy="38" r="3.5"/><path d="m29 28 6-4M29 32l6 4"/>'};
+const ICS={servicio:'Quiénes somos y qué hacemos',plantilla:'El equipo del servicio',vehiculos:'Nuestro parque móvil',prevencion:'Simulacros, PIO’s y consejos',formacion:'Cursos y maniobras',ciudadania:'Trámites e información útil',mapas:'Mapas de Narón y del 112',redes:'Síguenos en redes'};
 const ic=(k,c='')=>`<svg viewBox="0 0 24 24" aria-hidden="true"${c?` class="${c}"`:''}>${IC[k]||IC.noticias}</svg>`;
 const SOC={Facebook:'<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v8h4v-8h3l1-4h-4V8a0 0 0 0 1 0 0z"/>',Instagram:'<path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm5 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm5.5-2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>',TikTok:'<path d="M14 3h3a4 4 0 0 0 4 4v3a7 7 0 0 1-4-1.3V15a6 6 0 1 1-6-6v3a3 3 0 1 0 3 3z"/>'};
 
@@ -136,7 +147,7 @@ function portada(){const fs=heroFotos(),L=M.id,nl=noticias();
   if(L==='concello'){
     h+=accHtml(['avisos','alertas','convocatorias','prevencion','memorias','personal']);
     h+=`<section class="blq"><div class="w">${tt('Noticias','Bombeiros Narón','Narón al día')}<div class="news cuatro">${nl.slice(0,4).map(n=>nwHtml(n)).join('')||vacio('Aún no hay noticias.')}</div><a class="mas" href="#noticias">Descubre más ›</a></div></section>`;
-    h+=`<section class="blq gris"><div class="w">${tt('Secciones','Bombeiros Narón','De tu interés')}<div class="secs">${['servicio','plantilla','vehiculos','prevencion','formacion','ciudadania','mapas','redes'].map(k=>`<a class="sc" href="#${k}" style="background-image:url('${esc(fotoSec(k))}')"><span>${ic(k==='formacion'?'formacion':k)}${esc(PG[k])}</span></a>`).join('')}</div></div></section>`;
+    h+=`<section class="blq gris"><div class="w">${tt('Secciones','Bombeiros Narón','De tu interés')}<div class="ics">${['servicio','plantilla','vehiculos','prevencion','formacion','ciudadania','mapas','redes'].map(k=>`<a class="icn" href="#${k}"><span class="ico"><svg viewBox="0 0 64 64" aria-hidden="true">${ICG[k]}</svg></span><b>${esc(PG[k])}</b><small>${esc(ICS[k])}</small></a>`).join('')}</div></div></section>`;
     h+=`<section class="blq"><div class="w"><div class="tri">${axenda()}${tiempoBox()}${ademas()}</div></div></section>`;
     h+=`<section class="blq gris"><div class="w"><div class="bans">${banners()}</div></div></section>`;
   }else if(L==='biblioteca'){
